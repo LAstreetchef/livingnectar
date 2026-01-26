@@ -151,9 +151,6 @@ export default function LandingPage() {
             </div>
             <div className="flex items-center gap-2">
               <ThemeToggle />
-              <Button asChild data-testid="button-admin-login">
-                <a href="/api/login">Admin Login</a>
-              </Button>
             </div>
           </div>
         </div>
