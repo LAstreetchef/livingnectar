@@ -8,6 +8,7 @@ import {
   insertAutomationRuleSchema,
   insertKeywordSchema,
   insertDemographicTargetSchema,
+  insertSocialConnectionSchema,
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -367,5 +368,469 @@ export async function registerRoutes(
     }
   });
 
+  // Social Connections
+  app.get("/api/social-connections", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const connections = await storage.getSocialConnections(userId);
+      
+      // Return connection status without exposing tokens
+      const safeConnections = connections.map(c => ({
+        id: c.id,
+        platform: c.platform,
+        isConnected: c.isConnected,
+        platformUsername: c.platformUsername,
+        profileImageUrl: c.profileImageUrl,
+        connectedAt: c.connectedAt,
+      }));
+      
+      res.json(safeConnections);
+    } catch (error) {
+      console.error("Error fetching connections:", error);
+      res.status(500).json({ message: "Failed to fetch connections" });
+    }
+  });
+
+  app.post("/api/social-connections/:platform/disconnect", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const { platform } = req.params;
+      
+      await storage.disconnectPlatform(userId, platform);
+      res.json({ message: "Disconnected successfully" });
+    } catch (error) {
+      console.error("Error disconnecting platform:", error);
+      res.status(500).json({ message: "Failed to disconnect" });
+    }
+  });
+
+  // OAuth initiation endpoints
+  const getBaseUrl = (req: any) => {
+    const protocol = req.headers['x-forwarded-proto'] || 'https';
+    const host = req.headers.host;
+    return `${protocol}://${host}`;
+  };
+
+  // Twitter/X OAuth 2.0
+  app.get("/api/auth/twitter", isAuthenticated, async (req: any, res) => {
+    try {
+      const clientId = process.env.TWITTER_CLIENT_ID;
+      if (!clientId) {
+        return res.status(503).json({ message: "Twitter integration not configured" });
+      }
+      
+      const baseUrl = getBaseUrl(req);
+      const redirectUri = `${baseUrl}/api/auth/twitter/callback`;
+      const userId = req.user?.claims?.sub;
+      const nonce = generateSecureNonce();
+      const state = await generateStateWithHmac(userId, nonce);
+      const codeVerifier = generateCodeVerifier();
+      const codeChallenge = await generateCodeChallenge(codeVerifier);
+      
+      // Store code verifier and nonce in session
+      req.session.twitterCodeVerifier = codeVerifier;
+      req.session.twitterNonce = nonce;
+      
+      const authUrl = `https://twitter.com/i/oauth2/authorize?` +
+        `response_type=code&` +
+        `client_id=${clientId}&` +
+        `redirect_uri=${encodeURIComponent(redirectUri)}&` +
+        `scope=${encodeURIComponent('tweet.read tweet.write users.read offline.access')}&` +
+        `state=${state}&` +
+        `code_challenge=${codeChallenge}&` +
+        `code_challenge_method=S256`;
+      
+      res.json({ authUrl });
+    } catch (error) {
+      console.error("Error initiating Twitter auth:", error);
+      res.status(500).json({ message: "Failed to initiate Twitter authentication" });
+    }
+  });
+
+  app.get("/api/auth/twitter/callback", async (req: any, res) => {
+    try {
+      const { code, state } = req.query;
+      const clientId = process.env.TWITTER_CLIENT_ID;
+      const clientSecret = process.env.TWITTER_CLIENT_SECRET;
+      
+      if (!code || !state || !clientId || !clientSecret) {
+        return res.redirect("/dashboard/settings?error=twitter_auth_failed");
+      }
+      
+      // Verify state HMAC
+      const stateData = await verifyStateHmac(state as string);
+      if (!stateData) {
+        console.error("Twitter OAuth: Invalid state HMAC");
+        return res.redirect("/dashboard/settings?error=twitter_invalid_state");
+      }
+      
+      const { userId, nonce } = stateData;
+      const sessionNonce = req.session?.twitterNonce;
+      const codeVerifier = req.session?.twitterCodeVerifier;
+      
+      // Verify nonce matches session
+      if (!sessionNonce || sessionNonce !== nonce) {
+        console.error("Twitter OAuth: Nonce mismatch");
+        return res.redirect("/dashboard/settings?error=twitter_session_expired");
+      }
+      
+      // Verify code verifier exists
+      if (!codeVerifier) {
+        console.error("Twitter OAuth: Missing code verifier");
+        return res.redirect("/dashboard/settings?error=twitter_session_expired");
+      }
+      
+      // Clear session values
+      delete req.session.twitterNonce;
+      delete req.session.twitterCodeVerifier;
+      
+      const baseUrl = getBaseUrl(req);
+      const redirectUri = `${baseUrl}/api/auth/twitter/callback`;
+      
+      // Exchange code for tokens
+      const tokenResponse = await fetch('https://api.twitter.com/2/oauth2/token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Authorization': `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
+        },
+        body: new URLSearchParams({
+          grant_type: 'authorization_code',
+          code: code as string,
+          redirect_uri: redirectUri,
+          code_verifier: codeVerifier,
+        }),
+      });
+      
+      if (!tokenResponse.ok) {
+        console.error("Twitter token exchange failed:", await tokenResponse.text());
+        return res.redirect("/dashboard/settings?error=twitter_token_failed");
+      }
+      
+      const tokens = await tokenResponse.json();
+      
+      // Get user info
+      const userResponse = await fetch('https://api.twitter.com/2/users/me?user.fields=profile_image_url', {
+        headers: { 'Authorization': `Bearer ${tokens.access_token}` },
+      });
+      
+      const userData = await userResponse.json();
+      
+      await storage.upsertSocialConnection({
+        userId,
+        platform: 'twitter',
+        isConnected: true,
+        accessToken: tokens.access_token,
+        refreshToken: tokens.refresh_token,
+        tokenExpiry: new Date(Date.now() + tokens.expires_in * 1000),
+        platformUserId: userData.data?.id,
+        platformUsername: userData.data?.username,
+        profileImageUrl: userData.data?.profile_image_url,
+        connectedAt: new Date(),
+      });
+      
+      res.redirect("/dashboard/settings?connected=twitter");
+    } catch (error) {
+      console.error("Twitter callback error:", error);
+      res.redirect("/dashboard/settings?error=twitter_auth_failed");
+    }
+  });
+
+  // Facebook/Instagram Meta OAuth
+  app.get("/api/auth/facebook", isAuthenticated, async (req: any, res) => {
+    try {
+      const clientId = process.env.FACEBOOK_APP_ID;
+      if (!clientId) {
+        return res.status(503).json({ message: "Facebook integration not configured" });
+      }
+      
+      const baseUrl = getBaseUrl(req);
+      const redirectUri = `${baseUrl}/api/auth/facebook/callback`;
+      const userId = req.user?.claims?.sub;
+      const nonce = generateSecureNonce();
+      const state = await generateStateWithHmac(userId, nonce);
+      
+      // Store nonce in session
+      req.session.facebookNonce = nonce;
+      
+      const authUrl = `https://www.facebook.com/v18.0/dialog/oauth?` +
+        `client_id=${clientId}&` +
+        `redirect_uri=${encodeURIComponent(redirectUri)}&` +
+        `scope=${encodeURIComponent('pages_manage_posts,pages_read_engagement,instagram_basic,instagram_content_publish')}&` +
+        `state=${state}`;
+      
+      res.json({ authUrl });
+    } catch (error) {
+      console.error("Error initiating Facebook auth:", error);
+      res.status(500).json({ message: "Failed to initiate Facebook authentication" });
+    }
+  });
+
+  app.get("/api/auth/facebook/callback", async (req: any, res) => {
+    try {
+      const { code, state } = req.query;
+      const clientId = process.env.FACEBOOK_APP_ID;
+      const clientSecret = process.env.FACEBOOK_APP_SECRET;
+      
+      if (!code || !state || !clientId || !clientSecret) {
+        return res.redirect("/dashboard/settings?error=facebook_auth_failed");
+      }
+      
+      // Verify state HMAC
+      const stateData = await verifyStateHmac(state as string);
+      if (!stateData) {
+        console.error("Facebook OAuth: Invalid state HMAC");
+        return res.redirect("/dashboard/settings?error=facebook_invalid_state");
+      }
+      
+      const { userId, nonce } = stateData;
+      const sessionNonce = req.session?.facebookNonce;
+      
+      // Verify nonce matches session
+      if (!sessionNonce || sessionNonce !== nonce) {
+        console.error("Facebook OAuth: Nonce mismatch");
+        return res.redirect("/dashboard/settings?error=facebook_session_expired");
+      }
+      
+      // Clear session value
+      delete req.session.facebookNonce;
+      
+      const baseUrl = getBaseUrl(req);
+      const redirectUri = `${baseUrl}/api/auth/facebook/callback`;
+      
+      // Exchange code for tokens
+      const tokenResponse = await fetch(
+        `https://graph.facebook.com/v18.0/oauth/access_token?` +
+        `client_id=${clientId}&` +
+        `redirect_uri=${encodeURIComponent(redirectUri)}&` +
+        `client_secret=${clientSecret}&` +
+        `code=${code}`
+      );
+      
+      if (!tokenResponse.ok) {
+        return res.redirect("/dashboard/settings?error=facebook_token_failed");
+      }
+      
+      const tokens = await tokenResponse.json();
+      
+      // Get user info
+      const userResponse = await fetch(
+        `https://graph.facebook.com/me?fields=id,name,picture&access_token=${tokens.access_token}`
+      );
+      const userData = await userResponse.json();
+      
+      // Store Facebook connection
+      await storage.upsertSocialConnection({
+        userId,
+        platform: 'facebook',
+        isConnected: true,
+        accessToken: tokens.access_token,
+        tokenExpiry: tokens.expires_in ? new Date(Date.now() + tokens.expires_in * 1000) : null,
+        platformUserId: userData.id,
+        platformUsername: userData.name,
+        profileImageUrl: userData.picture?.data?.url,
+        connectedAt: new Date(),
+      });
+      
+      // Also store Instagram connection (they share the same token)
+      await storage.upsertSocialConnection({
+        userId,
+        platform: 'instagram',
+        isConnected: true,
+        accessToken: tokens.access_token,
+        tokenExpiry: tokens.expires_in ? new Date(Date.now() + tokens.expires_in * 1000) : null,
+        platformUserId: userData.id,
+        platformUsername: userData.name,
+        connectedAt: new Date(),
+      });
+      
+      res.redirect("/dashboard/settings?connected=facebook");
+    } catch (error) {
+      console.error("Facebook callback error:", error);
+      res.redirect("/dashboard/settings?error=facebook_auth_failed");
+    }
+  });
+
+  // LinkedIn OAuth
+  app.get("/api/auth/linkedin", isAuthenticated, async (req: any, res) => {
+    try {
+      const clientId = process.env.LINKEDIN_CLIENT_ID;
+      if (!clientId) {
+        return res.status(503).json({ message: "LinkedIn integration not configured" });
+      }
+      
+      const baseUrl = getBaseUrl(req);
+      const redirectUri = `${baseUrl}/api/auth/linkedin/callback`;
+      const userId = req.user?.claims?.sub;
+      const nonce = generateSecureNonce();
+      const state = await generateStateWithHmac(userId, nonce);
+      
+      // Store nonce in session
+      req.session.linkedinNonce = nonce;
+      
+      const authUrl = `https://www.linkedin.com/oauth/v2/authorization?` +
+        `response_type=code&` +
+        `client_id=${clientId}&` +
+        `redirect_uri=${encodeURIComponent(redirectUri)}&` +
+        `scope=${encodeURIComponent('openid profile w_member_social')}&` +
+        `state=${state}`;
+      
+      res.json({ authUrl });
+    } catch (error) {
+      console.error("Error initiating LinkedIn auth:", error);
+      res.status(500).json({ message: "Failed to initiate LinkedIn authentication" });
+    }
+  });
+
+  app.get("/api/auth/linkedin/callback", async (req: any, res) => {
+    try {
+      const { code, state } = req.query;
+      const clientId = process.env.LINKEDIN_CLIENT_ID;
+      const clientSecret = process.env.LINKEDIN_CLIENT_SECRET;
+      
+      if (!code || !state || !clientId || !clientSecret) {
+        return res.redirect("/dashboard/settings?error=linkedin_auth_failed");
+      }
+      
+      // Verify state HMAC
+      const stateData = await verifyStateHmac(state as string);
+      if (!stateData) {
+        console.error("LinkedIn OAuth: Invalid state HMAC");
+        return res.redirect("/dashboard/settings?error=linkedin_invalid_state");
+      }
+      
+      const { userId, nonce } = stateData;
+      const sessionNonce = req.session?.linkedinNonce;
+      
+      // Verify nonce matches session
+      if (!sessionNonce || sessionNonce !== nonce) {
+        console.error("LinkedIn OAuth: Nonce mismatch");
+        return res.redirect("/dashboard/settings?error=linkedin_session_expired");
+      }
+      
+      // Clear session value
+      delete req.session.linkedinNonce;
+      
+      const baseUrl = getBaseUrl(req);
+      const redirectUri = `${baseUrl}/api/auth/linkedin/callback`;
+      
+      // Exchange code for tokens
+      const tokenResponse = await fetch('https://www.linkedin.com/oauth/v2/accessToken', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          grant_type: 'authorization_code',
+          code: code as string,
+          redirect_uri: redirectUri,
+          client_id: clientId,
+          client_secret: clientSecret,
+        }),
+      });
+      
+      if (!tokenResponse.ok) {
+        return res.redirect("/dashboard/settings?error=linkedin_token_failed");
+      }
+      
+      const tokens = await tokenResponse.json();
+      
+      // Get user info using OpenID Connect userinfo endpoint
+      const userResponse = await fetch('https://api.linkedin.com/v2/userinfo', {
+        headers: { 'Authorization': `Bearer ${tokens.access_token}` },
+      });
+      const userData = await userResponse.json();
+      
+      await storage.upsertSocialConnection({
+        userId,
+        platform: 'linkedin',
+        isConnected: true,
+        accessToken: tokens.access_token,
+        refreshToken: tokens.refresh_token,
+        tokenExpiry: new Date(Date.now() + tokens.expires_in * 1000),
+        platformUserId: userData.sub,
+        platformUsername: userData.name,
+        profileImageUrl: userData.picture,
+        connectedAt: new Date(),
+      });
+      
+      res.redirect("/dashboard/settings?connected=linkedin");
+    } catch (error) {
+      console.error("LinkedIn callback error:", error);
+      res.redirect("/dashboard/settings?error=linkedin_auth_failed");
+    }
+  });
+
   return httpServer;
+}
+
+// Helper functions for PKCE and OAuth security
+function generateCodeVerifier(): string {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+  let result = '';
+  const length = 128;
+  for (let i = 0; i < length; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+}
+
+async function generateCodeChallenge(verifier: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(verifier);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return Buffer.from(digest).toString('base64url');
+}
+
+function generateSecureNonce(): string {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let result = '';
+  for (let i = 0; i < 32; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+}
+
+async function generateStateWithHmac(userId: string, nonce: string): Promise<string> {
+  const data = JSON.stringify({ userId, nonce, ts: Date.now() });
+  const secret = process.env.SESSION_SECRET || 'fallback-secret';
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(data));
+  const hmac = Buffer.from(signature).toString('base64url');
+  return Buffer.from(JSON.stringify({ data, hmac })).toString('base64url');
+}
+
+async function verifyStateHmac(state: string): Promise<{ userId: string; nonce: string; ts: number } | null> {
+  try {
+    const decoded = JSON.parse(Buffer.from(state, 'base64url').toString());
+    const { data, hmac } = decoded;
+    
+    const secret = process.env.SESSION_SECRET || 'fallback-secret';
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      'raw',
+      encoder.encode(secret),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['verify']
+    );
+    
+    const expectedSignature = Buffer.from(hmac, 'base64url');
+    const isValid = await crypto.subtle.verify('HMAC', key, expectedSignature, encoder.encode(data));
+    
+    if (!isValid) return null;
+    
+    const parsed = JSON.parse(data);
+    // Check timestamp is within 10 minutes
+    if (Date.now() - parsed.ts > 10 * 60 * 1000) return null;
+    
+    return parsed;
+  } catch {
+    return null;
+  }
 }

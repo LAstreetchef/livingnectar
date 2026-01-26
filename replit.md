@@ -52,6 +52,16 @@ A modern single-page splash site for Living Nectar (ancient palmyra nectar sweet
 - `GET/POST/PATCH/DELETE /api/keywords` - Keywords CRUD
 - `GET/POST/PATCH/DELETE /api/demographic-targets` - Targeting CRUD
 - `GET /api/analytics` - Analytics data
+- `GET /api/social-connections` - Get user's social platform connections
+- `POST /api/social-connections/:platform/disconnect` - Disconnect a platform
+
+### OAuth Endpoints
+- `GET /api/auth/twitter` - Initiate Twitter OAuth 2.0 with PKCE
+- `GET /api/auth/twitter/callback` - Twitter OAuth callback
+- `GET /api/auth/facebook` - Initiate Facebook/Instagram OAuth
+- `GET /api/auth/facebook/callback` - Facebook OAuth callback  
+- `GET /api/auth/linkedin` - Initiate LinkedIn OAuth
+- `GET /api/auth/linkedin/callback` - LinkedIn OAuth callback
 
 ## Security
 - All protected routes require Replit Auth

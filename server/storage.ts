@@ -5,6 +5,7 @@ import {
   keywords, type Keyword, type InsertKeyword,
   demographicTargets, type DemographicTarget, type InsertDemographicTarget,
   analyticsSnapshots, type AnalyticsSnapshot, type InsertAnalyticsSnapshot,
+  socialConnections, type SocialConnection, type InsertSocialConnection,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -48,6 +49,12 @@ export interface IStorage {
   // Analytics
   getAnalyticsSnapshots(userId?: string): Promise<AnalyticsSnapshot[]>;
   createAnalyticsSnapshot(snapshot: InsertAnalyticsSnapshot): Promise<AnalyticsSnapshot>;
+
+  // Social Connections
+  getSocialConnections(userId: string): Promise<SocialConnection[]>;
+  getSocialConnection(userId: string, platform: string): Promise<SocialConnection | undefined>;
+  upsertSocialConnection(connection: InsertSocialConnection): Promise<SocialConnection>;
+  disconnectPlatform(userId: string, platform: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -206,6 +213,42 @@ export class DatabaseStorage implements IStorage {
   async createAnalyticsSnapshot(snapshot: InsertAnalyticsSnapshot): Promise<AnalyticsSnapshot> {
     const [created] = await db.insert(analyticsSnapshots).values(snapshot).returning();
     return created;
+  }
+
+  // Social Connections
+  async getSocialConnections(userId: string): Promise<SocialConnection[]> {
+    return db.select().from(socialConnections).where(eq(socialConnections.userId, userId));
+  }
+
+  async getSocialConnection(userId: string, platform: string): Promise<SocialConnection | undefined> {
+    const [connection] = await db.select().from(socialConnections)
+      .where(and(eq(socialConnections.userId, userId), eq(socialConnections.platform, platform)));
+    return connection;
+  }
+
+  async upsertSocialConnection(connection: InsertSocialConnection): Promise<SocialConnection> {
+    const existing = await this.getSocialConnection(connection.userId, connection.platform);
+    if (existing) {
+      const [updated] = await db.update(socialConnections)
+        .set({ ...connection, updatedAt: new Date() })
+        .where(eq(socialConnections.id, existing.id))
+        .returning();
+      return updated;
+    }
+    const [created] = await db.insert(socialConnections).values(connection).returning();
+    return created;
+  }
+
+  async disconnectPlatform(userId: string, platform: string): Promise<void> {
+    await db.update(socialConnections)
+      .set({ 
+        isConnected: false, 
+        accessToken: null, 
+        refreshToken: null, 
+        tokenExpiry: null,
+        updatedAt: new Date() 
+      })
+      .where(and(eq(socialConnections.userId, userId), eq(socialConnections.platform, platform)));
   }
 }
 

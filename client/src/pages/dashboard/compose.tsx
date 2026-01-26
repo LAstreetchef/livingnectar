@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -9,10 +9,11 @@ import { Switch } from "@/components/ui/switch";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { format } from "date-fns";
 import {
   CalendarIcon,
@@ -21,8 +22,18 @@ import {
   Send,
   Clock,
   X,
+  CheckCircle2,
+  AlertCircle,
+  Settings,
 } from "lucide-react";
 import { SiInstagram, SiFacebook, SiX, SiLinkedin } from "react-icons/si";
+
+type SocialConnection = {
+  id: string;
+  platform: string;
+  isConnected: boolean;
+  platformUsername?: string;
+};
 
 const platforms = [
   { id: "instagram", name: "Instagram", icon: SiInstagram, color: "text-pink-500" },
@@ -57,6 +68,16 @@ export default function ComposePage() {
   const { toast } = useToast();
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
+
+  const { data: connections } = useQuery<SocialConnection[]>({
+    queryKey: ["/api/social-connections"],
+  });
+
+  const isConnected = (platformId: string) => {
+    return connections?.some((c) => c.platform === platformId && c.isConnected) || false;
+  };
+
+  const connectedCount = connections?.filter((c) => c.isConnected).length || 0;
 
   const createPostMutation = useMutation({
     mutationFn: async (data: {
@@ -149,23 +170,52 @@ export default function ComposePage() {
           {/* Platform Selection */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Select Platforms</CardTitle>
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <CardTitle className="text-base">Select Platforms</CardTitle>
+                  <CardDescription>
+                    {connectedCount === 0 ? (
+                      <span className="text-amber-600 dark:text-amber-400">No platforms connected</span>
+                    ) : (
+                      <span>{connectedCount} of {platforms.length} connected</span>
+                    )}
+                  </CardDescription>
+                </div>
+                <Link href="/dashboard/settings">
+                  <Button variant="ghost" size="sm" className="gap-2">
+                    <Settings className="h-4 w-4" />
+                    Connect
+                  </Button>
+                </Link>
+              </div>
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-3">
                 {platforms.map((platform) => {
                   const isSelected = selectedPlatforms.includes(platform.id);
+                  const connected = isConnected(platform.id);
                   return (
-                    <Button
-                      key={platform.id}
-                      variant={isSelected ? "default" : "outline"}
-                      className="gap-2"
-                      onClick={() => togglePlatform(platform.id)}
-                      data-testid={`button-platform-${platform.id}`}
-                    >
-                      <platform.icon className={`h-4 w-4 ${isSelected ? "" : platform.color}`} />
-                      {platform.name}
-                    </Button>
+                    <Tooltip key={platform.id}>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant={isSelected ? "default" : "outline"}
+                          className="gap-2 relative"
+                          onClick={() => togglePlatform(platform.id)}
+                          data-testid={`button-platform-${platform.id}`}
+                        >
+                          <platform.icon className={`h-4 w-4 ${isSelected ? "" : platform.color}`} />
+                          {platform.name}
+                          {connected ? (
+                            <CheckCircle2 className="h-3 w-3 text-emerald-500 absolute -top-1 -right-1" />
+                          ) : (
+                            <AlertCircle className="h-3 w-3 text-amber-500 absolute -top-1 -right-1" />
+                          )}
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        {connected ? "Connected" : "Not connected - posts will be saved as drafts"}
+                      </TooltipContent>
+                    </Tooltip>
                   );
                 })}
               </div>

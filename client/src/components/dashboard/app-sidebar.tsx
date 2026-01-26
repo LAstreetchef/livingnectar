@@ -24,6 +24,7 @@ import {
   Leaf,
   Target,
   ChevronRight,
+  Settings,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -62,6 +63,11 @@ const menuItems = [
     title: "Analytics",
     url: "/dashboard/analytics",
     icon: BarChart3,
+  },
+  {
+    title: "Settings",
+    url: "/dashboard/settings",
+    icon: Settings,
   },
 ];
 

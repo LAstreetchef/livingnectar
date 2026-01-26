@@ -14,6 +14,7 @@ import AutomationPage from "@/pages/dashboard/automation";
 import KeywordsPage from "@/pages/dashboard/keywords";
 import TargetingPage from "@/pages/dashboard/targeting";
 import AnalyticsPage from "@/pages/dashboard/analytics";
+import SettingsPage from "@/pages/dashboard/settings";
 
 function Router() {
   return (
@@ -52,6 +53,11 @@ function Router() {
       <Route path="/dashboard/analytics">
         <DashboardLayout>
           <AnalyticsPage />
+        </DashboardLayout>
+      </Route>
+      <Route path="/dashboard/settings">
+        <DashboardLayout>
+          <SettingsPage />
         </DashboardLayout>
       </Route>
       <Route component={NotFound} />

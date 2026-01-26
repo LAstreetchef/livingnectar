@@ -134,3 +134,29 @@ export const insertAnalyticsSnapshotSchema = createInsertSchema(analyticsSnapsho
 
 export type InsertAnalyticsSnapshot = z.infer<typeof insertAnalyticsSnapshotSchema>;
 export type AnalyticsSnapshot = typeof analyticsSnapshots.$inferSelect;
+
+// Social Platform Connections
+export const socialConnections = pgTable("social_connections", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  platform: text("platform").notNull(), // 'twitter', 'facebook', 'instagram', 'linkedin'
+  isConnected: boolean("is_connected").default(false),
+  accessToken: text("access_token"),
+  refreshToken: text("refresh_token"),
+  tokenExpiry: timestamp("token_expiry"),
+  platformUserId: text("platform_user_id"),
+  platformUsername: text("platform_username"),
+  profileImageUrl: text("profile_image_url"),
+  connectedAt: timestamp("connected_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertSocialConnectionSchema = createInsertSchema(socialConnections).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSocialConnection = z.infer<typeof insertSocialConnectionSchema>;
+export type SocialConnection = typeof socialConnections.$inferSelect;
