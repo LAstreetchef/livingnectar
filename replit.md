@@ -71,6 +71,11 @@ A modern single-page splash site for Living Nectar (ancient palmyra nectar sweet
 - `npm run build` - Build for production
 
 ## Recent Changes
+- Jan 26, 2026: Major dashboard redesign with modern Marketer.com-inspired aesthetic
+  - Gradient stats cards with larger typography
+  - Feature cards grid with hover effects
+  - Modernized sidebar with cleaner navigation
+  - Consistent styling across all dashboard pages
 - Jan 26, 2026: Initial implementation of landing page and admin dashboard
 - Added comprehensive social media management features
 - Implemented security with ownership checks and Zod validation
