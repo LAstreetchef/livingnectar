@@ -11,6 +11,12 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 
+// Partial update schemas (exclude immutable fields)
+const updateSocialPostSchema = insertSocialPostSchema.partial().omit({ userId: true });
+const updateAutomationRuleSchema = insertAutomationRuleSchema.partial().omit({ userId: true });
+const updateKeywordSchema = insertKeywordSchema.partial().omit({ userId: true });
+const updateDemographicTargetSchema = insertDemographicTargetSchema.partial().omit({ userId: true });
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -75,20 +81,44 @@ export async function registerRoutes(
   app.patch("/api/social-posts/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const updated = await storage.updateSocialPost(id, req.body);
-      if (!updated) {
+      const userId = req.user?.claims?.sub;
+      
+      // Verify ownership
+      const existing = await storage.getSocialPost(id);
+      if (!existing) {
         return res.status(404).json({ message: "Post not found" });
       }
+      if (existing.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      // Validate and only allow specific fields to be updated
+      const parsed = updateSocialPostSchema.parse(req.body);
+      const updated = await storage.updateSocialPost(id, parsed);
       res.json(updated);
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
       console.error("Error updating post:", error);
       res.status(500).json({ message: "Failed to update post" });
     }
   });
 
-  app.delete("/api/social-posts/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/social-posts/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
+      const userId = req.user?.claims?.sub;
+      
+      // Verify ownership
+      const existing = await storage.getSocialPost(id);
+      if (!existing) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      if (existing.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
       await storage.deleteSocialPost(id);
       res.status(204).send();
     } catch (error) {
@@ -127,20 +157,44 @@ export async function registerRoutes(
   app.patch("/api/automation-rules/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const updated = await storage.updateAutomationRule(id, req.body);
-      if (!updated) {
+      const userId = req.user?.claims?.sub;
+      
+      // Verify ownership
+      const existing = await storage.getAutomationRule(id);
+      if (!existing) {
         return res.status(404).json({ message: "Rule not found" });
       }
+      if (existing.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      // Validate and only allow specific fields to be updated
+      const parsed = updateAutomationRuleSchema.parse(req.body);
+      const updated = await storage.updateAutomationRule(id, parsed);
       res.json(updated);
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
       console.error("Error updating rule:", error);
       res.status(500).json({ message: "Failed to update rule" });
     }
   });
 
-  app.delete("/api/automation-rules/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/automation-rules/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
+      const userId = req.user?.claims?.sub;
+      
+      // Verify ownership
+      const existing = await storage.getAutomationRule(id);
+      if (!existing) {
+        return res.status(404).json({ message: "Rule not found" });
+      }
+      if (existing.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
       await storage.deleteAutomationRule(id);
       res.status(204).send();
     } catch (error) {
@@ -179,20 +233,44 @@ export async function registerRoutes(
   app.patch("/api/keywords/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const updated = await storage.updateKeyword(id, req.body);
-      if (!updated) {
+      const userId = req.user?.claims?.sub;
+      
+      // Verify ownership
+      const existing = await storage.getKeyword(id);
+      if (!existing) {
         return res.status(404).json({ message: "Keyword not found" });
       }
+      if (existing.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      // Validate and only allow specific fields to be updated
+      const parsed = updateKeywordSchema.parse(req.body);
+      const updated = await storage.updateKeyword(id, parsed);
       res.json(updated);
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
       console.error("Error updating keyword:", error);
       res.status(500).json({ message: "Failed to update keyword" });
     }
   });
 
-  app.delete("/api/keywords/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/keywords/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
+      const userId = req.user?.claims?.sub;
+      
+      // Verify ownership
+      const existing = await storage.getKeyword(id);
+      if (!existing) {
+        return res.status(404).json({ message: "Keyword not found" });
+      }
+      if (existing.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
       await storage.deleteKeyword(id);
       res.status(204).send();
     } catch (error) {
@@ -231,20 +309,44 @@ export async function registerRoutes(
   app.patch("/api/demographic-targets/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const updated = await storage.updateDemographicTarget(id, req.body);
-      if (!updated) {
+      const userId = req.user?.claims?.sub;
+      
+      // Verify ownership
+      const existing = await storage.getDemographicTarget(id);
+      if (!existing) {
         return res.status(404).json({ message: "Target not found" });
       }
+      if (existing.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      // Validate and only allow specific fields to be updated
+      const parsed = updateDemographicTargetSchema.parse(req.body);
+      const updated = await storage.updateDemographicTarget(id, parsed);
       res.json(updated);
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
       console.error("Error updating target:", error);
       res.status(500).json({ message: "Failed to update target" });
     }
   });
 
-  app.delete("/api/demographic-targets/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/demographic-targets/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
+      const userId = req.user?.claims?.sub;
+      
+      // Verify ownership
+      const existing = await storage.getDemographicTarget(id);
+      if (!existing) {
+        return res.status(404).json({ message: "Target not found" });
+      }
+      if (existing.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
       await storage.deleteDemographicTarget(id);
       res.status(204).send();
     } catch (error) {
