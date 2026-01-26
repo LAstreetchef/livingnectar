@@ -146,12 +146,12 @@ export default function KeywordsPage() {
   const activeCount = keywords?.filter((k) => k.isActive).length || 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Keyword Targeting</h1>
-          <p className="text-muted-foreground">
-            Track keywords, hashtags, and topics for your social media strategy
+          <h1 className="text-3xl font-bold tracking-tight">Keyword Targeting</h1>
+          <p className="text-muted-foreground mt-1">
+            Track keywords, hashtags, and topics
           </p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -271,55 +271,67 @@ export default function KeywordsPage() {
 
       {/* Stats Overview */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardContent className="p-6">
+        <Card className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent" />
+          <CardContent className="p-6 relative">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm text-muted-foreground">Total Keywords</p>
-                <p className="text-2xl font-bold" data-testid="stat-total-keywords">
+                <p className="text-sm font-medium text-muted-foreground">Total Keywords</p>
+                <p className="text-3xl font-bold mt-1" data-testid="stat-total-keywords">
                   {keywords?.length || 0}
                 </p>
               </div>
-              <Hash className="h-8 w-8 text-primary" />
+              <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                <Hash className="h-6 w-6 text-primary" />
+              </div>
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-6">
+        <Card className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent" />
+          <CardContent className="p-6 relative">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm text-muted-foreground">Active Tracking</p>
-                <p className="text-2xl font-bold" data-testid="stat-active-keywords">
+                <p className="text-sm font-medium text-muted-foreground">Active Tracking</p>
+                <p className="text-3xl font-bold mt-1" data-testid="stat-active-keywords">
                   {activeCount}
                 </p>
               </div>
-              <Target className="h-8 w-8 text-green-500" />
+              <div className="h-12 w-12 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+                <Target className="h-6 w-6 text-emerald-500" />
+              </div>
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-6">
+        <Card className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-transparent" />
+          <CardContent className="p-6 relative">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm text-muted-foreground">High Priority</p>
-                <p className="text-2xl font-bold">
+                <p className="text-sm font-medium text-muted-foreground">High Priority</p>
+                <p className="text-3xl font-bold mt-1">
                   {keywords?.filter((k) => k.priority === 3).length || 0}
                 </p>
               </div>
-              <Star className="h-8 w-8 text-accent" />
+              <div className="h-12 w-12 rounded-xl bg-amber-500/10 flex items-center justify-center">
+                <Star className="h-6 w-6 text-amber-500" />
+              </div>
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-6">
+        <Card className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-transparent" />
+          <CardContent className="p-6 relative">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm text-muted-foreground">Categories</p>
-                <p className="text-2xl font-bold">
+                <p className="text-sm font-medium text-muted-foreground">Categories</p>
+                <p className="text-3xl font-bold mt-1">
                   {Object.keys(groupedKeywords).length}
                 </p>
               </div>
-              <Tag className="h-8 w-8 text-purple-500" />
+              <div className="h-12 w-12 rounded-xl bg-purple-500/10 flex items-center justify-center">
+                <Tag className="h-6 w-6 text-purple-500" />
+              </div>
             </div>
           </CardContent>
         </Card>

@@ -156,12 +156,12 @@ export default function AutomationPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Automation</h1>
-          <p className="text-muted-foreground">
-            Set up automated rules for your social media management
+          <h1 className="text-3xl font-bold tracking-tight">Automation</h1>
+          <p className="text-muted-foreground mt-1">
+            Set up automated rules for your social media
           </p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -333,21 +333,30 @@ export default function AutomationPage() {
 
       {/* Trigger Types Overview */}
       <div className="grid gap-4 sm:grid-cols-3">
-        {triggerTypes.map((trigger) => (
-          <Card key={trigger.id}>
-            <CardContent className="p-6">
-              <div className="flex items-start gap-3">
-                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                  <trigger.icon className="h-5 w-5 text-primary" />
+        {triggerTypes.map((trigger, i) => {
+          const gradients = [
+            "from-purple-500/10 to-pink-500/10",
+            "from-amber-500/10 to-orange-500/10",
+            "from-emerald-500/10 to-teal-500/10",
+          ];
+          const colors = ["text-purple-500", "text-amber-500", "text-emerald-500"];
+          return (
+            <Card key={trigger.id} className="relative overflow-hidden">
+              <div className={`absolute inset-0 bg-gradient-to-br ${gradients[i]}`} />
+              <CardContent className="p-6 relative">
+                <div className="flex items-start gap-4">
+                  <div className={`h-12 w-12 rounded-xl bg-background/80 flex items-center justify-center`}>
+                    <trigger.icon className={`h-6 w-6 ${colors[i]}`} />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold">{trigger.name}</h3>
+                    <p className="text-sm text-muted-foreground mt-1">{trigger.description}</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-medium text-foreground">{trigger.name}</h3>
-                  <p className="text-sm text-muted-foreground mt-1">{trigger.description}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
 
       {/* Active Rules */}

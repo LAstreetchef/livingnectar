@@ -135,11 +135,11 @@ export default function ComposePage() {
   const maxCharacters = 280;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Create Post</h1>
-        <p className="text-muted-foreground">
-          Compose and schedule social media content for Living Nectar
+        <h1 className="text-3xl font-bold tracking-tight">Create Post</h1>
+        <p className="text-muted-foreground mt-1">
+          Compose and schedule social media content
         </p>
       </div>
 

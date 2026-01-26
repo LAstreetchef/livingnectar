@@ -107,12 +107,12 @@ export default function AnalyticsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Analytics</h1>
-          <p className="text-muted-foreground">
-            Track your social media performance and engagement
+          <h1 className="text-3xl font-bold tracking-tight">Analytics</h1>
+          <p className="text-muted-foreground mt-1">
+            Track your social media performance
           </p>
         </div>
         <Select value={timeRange} onValueChange={setTimeRange}>
@@ -130,91 +130,97 @@ export default function AnalyticsPage() {
 
       {/* Stats Overview */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardContent className="p-6">
+        <Card className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent" />
+          <CardContent className="p-6 relative">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm text-muted-foreground">Total Followers</p>
-                <p className="text-2xl font-bold" data-testid="analytics-followers">
+                <p className="text-sm font-medium text-muted-foreground">Total Followers</p>
+                <p className="text-3xl font-bold mt-1" data-testid="analytics-followers">
                   {stats.followers.value.toLocaleString()}
                 </p>
               </div>
-              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                <Users className="h-5 w-5 text-primary" />
+              <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                <Users className="h-6 w-6 text-primary" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2">
-              {stats.followers.trend === "up" ? (
-                <TrendingUp className="h-3 w-3 text-green-500" />
-              ) : (
-                <TrendingDown className="h-3 w-3 text-red-500" />
-              )}
-              <span className={`text-xs ${stats.followers.trend === "up" ? "text-green-500" : "text-red-500"}`}>
-                {stats.followers.trend === "up" ? "+" : ""}{stats.followers.change}%
-              </span>
+            <div className="flex items-center gap-1.5 mt-3">
+              <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                <TrendingUp className="h-3 w-3" />
+                <span className="text-xs font-medium">+{stats.followers.change}%</span>
+              </div>
               <span className="text-xs text-muted-foreground">vs last period</span>
             </div>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent className="p-6">
+        <Card className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-pink-500/5 to-transparent" />
+          <CardContent className="p-6 relative">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm text-muted-foreground">Engagement</p>
-                <p className="text-2xl font-bold" data-testid="analytics-engagement">
+                <p className="text-sm font-medium text-muted-foreground">Engagement</p>
+                <p className="text-3xl font-bold mt-1" data-testid="analytics-engagement">
                   {stats.engagement.value.toLocaleString()}
                 </p>
               </div>
-              <div className="h-10 w-10 rounded-full bg-accent/10 flex items-center justify-center">
-                <Heart className="h-5 w-5 text-accent" />
+              <div className="h-12 w-12 rounded-xl bg-pink-500/10 flex items-center justify-center">
+                <Heart className="h-6 w-6 text-pink-500" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2">
-              <TrendingUp className="h-3 w-3 text-green-500" />
-              <span className="text-xs text-green-500">+{stats.engagement.change}%</span>
+            <div className="flex items-center gap-1.5 mt-3">
+              <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                <TrendingUp className="h-3 w-3" />
+                <span className="text-xs font-medium">+{stats.engagement.change}%</span>
+              </div>
               <span className="text-xs text-muted-foreground">vs last period</span>
             </div>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent className="p-6">
+        <Card className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent" />
+          <CardContent className="p-6 relative">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm text-muted-foreground">Impressions</p>
-                <p className="text-2xl font-bold" data-testid="analytics-impressions">
+                <p className="text-sm font-medium text-muted-foreground">Impressions</p>
+                <p className="text-3xl font-bold mt-1" data-testid="analytics-impressions">
                   {stats.impressions.value.toLocaleString()}
                 </p>
               </div>
-              <div className="h-10 w-10 rounded-full bg-blue-500/10 flex items-center justify-center">
-                <Eye className="h-5 w-5 text-blue-500" />
+              <div className="h-12 w-12 rounded-xl bg-blue-500/10 flex items-center justify-center">
+                <Eye className="h-6 w-6 text-blue-500" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2">
-              <TrendingDown className="h-3 w-3 text-red-500" />
-              <span className="text-xs text-red-500">{stats.impressions.change}%</span>
+            <div className="flex items-center gap-1.5 mt-3">
+              <div className="flex items-center gap-1 text-red-600 dark:text-red-400 bg-red-500/10 px-2 py-0.5 rounded-full">
+                <TrendingDown className="h-3 w-3" />
+                <span className="text-xs font-medium">{stats.impressions.change}%</span>
+              </div>
               <span className="text-xs text-muted-foreground">vs last period</span>
             </div>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent className="p-6">
+        <Card className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent" />
+          <CardContent className="p-6 relative">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm text-muted-foreground">Reach</p>
-                <p className="text-2xl font-bold" data-testid="analytics-reach">
+                <p className="text-sm font-medium text-muted-foreground">Reach</p>
+                <p className="text-3xl font-bold mt-1" data-testid="analytics-reach">
                   {stats.reach.value.toLocaleString()}
                 </p>
               </div>
-              <div className="h-10 w-10 rounded-full bg-green-500/10 flex items-center justify-center">
-                <Share2 className="h-5 w-5 text-green-500" />
+              <div className="h-12 w-12 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+                <Share2 className="h-6 w-6 text-emerald-500" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2">
-              <TrendingUp className="h-3 w-3 text-green-500" />
-              <span className="text-xs text-green-500">+{stats.reach.change}%</span>
+            <div className="flex items-center gap-1.5 mt-3">
+              <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                <TrendingUp className="h-3 w-3" />
+                <span className="text-xs font-medium">+{stats.reach.change}%</span>
+              </div>
               <span className="text-xs text-muted-foreground">vs last period</span>
             </div>
           </CardContent>

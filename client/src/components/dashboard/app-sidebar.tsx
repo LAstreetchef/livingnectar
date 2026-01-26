@@ -4,7 +4,6 @@ import {
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -23,7 +22,8 @@ import {
   Zap,
   LogOut,
   Leaf,
-  ExternalLink,
+  Target,
+  ChevronRight,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -56,7 +56,7 @@ const menuItems = [
   {
     title: "Targeting",
     url: "/dashboard/targeting",
-    icon: Users,
+    icon: Target,
   },
   {
     title: "Analytics",
@@ -80,76 +80,71 @@ export function AppSidebar() {
   };
 
   return (
-    <Sidebar>
-      <SidebarHeader className="p-4 border-b">
-        <Link href="/" className="flex items-center gap-2">
-          <Leaf className="h-6 w-6 text-primary" />
-          <span className="font-serif text-lg font-semibold">Living Nectar</span>
+    <Sidebar className="border-r-0">
+      <SidebarHeader className="p-5 pb-6">
+        <Link href="/" className="flex items-center gap-3">
+          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary to-amber-500 flex items-center justify-center">
+            <Leaf className="h-5 w-5 text-white" />
+          </div>
+          <div>
+            <span className="font-serif text-lg font-semibold block leading-tight">Living Nectar</span>
+            <span className="text-xs text-muted-foreground">Marketing Hub</span>
+          </div>
         </Link>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent className="px-3">
         <SidebarGroup>
-          <SidebarGroupLabel>Social Media</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
-              {menuItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={location === item.url}
-                  >
-                    <Link href={item.url} data-testid={`sidebar-link-${item.title.toLowerCase().replace(" ", "-")}`}>
-                      <item.icon className="h-4 w-4" />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarGroup>
-          <SidebarGroupLabel>Quick Actions</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <a href="https://www.livingnectar.com" target="_blank" rel="noopener noreferrer" data-testid="sidebar-link-website">
-                    <ExternalLink className="h-4 w-4" />
-                    <span>View Website</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+            <SidebarMenu className="space-y-1">
+              {menuItems.map((item) => {
+                const isActive = location === item.url;
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={isActive}
+                      className="h-11 rounded-xl"
+                    >
+                      <Link href={item.url} data-testid={`sidebar-link-${item.title.toLowerCase().replace(" ", "-")}`}>
+                        <item.icon className="h-4 w-4" />
+                        <span className="font-medium">{item.title}</span>
+                        {isActive && <ChevronRight className="h-4 w-4 ml-auto opacity-70" />}
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-4 border-t">
-        <div className="flex items-center gap-3 mb-3">
-          <Avatar className="h-9 w-9">
-            <AvatarImage src={user?.profileImageUrl || undefined} alt={user?.firstName || "User"} />
-            <AvatarFallback className="bg-primary text-primary-foreground">
-              {getInitials()}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate" data-testid="text-user-name">
-              {user?.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : user?.email || "User"}
-            </p>
-            <p className="text-xs text-muted-foreground truncate" data-testid="text-user-email">
-              {user?.email || ""}
-            </p>
+      <SidebarFooter className="p-4 mt-auto">
+        <div className="p-3 rounded-xl bg-muted/50">
+          <div className="flex items-center gap-3 mb-3">
+            <Avatar className="h-10 w-10 ring-2 ring-background">
+              <AvatarImage src={user?.profileImageUrl || undefined} alt={user?.firstName || "User"} />
+              <AvatarFallback className="bg-gradient-to-br from-primary to-amber-500 text-white font-medium">
+                {getInitials()}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium truncate" data-testid="text-user-name">
+                {user?.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : "Admin"}
+              </p>
+              <p className="text-xs text-muted-foreground truncate" data-testid="text-user-email">
+                {user?.email || ""}
+              </p>
+            </div>
           </div>
+          <Button variant="ghost" className="w-full justify-start gap-2 h-9" asChild data-testid="button-logout">
+            <a href="/api/logout">
+              <LogOut className="h-4 w-4" />
+              Sign out
+            </a>
+          </Button>
         </div>
-        <Button variant="outline" className="w-full justify-start gap-2" asChild data-testid="button-logout">
-          <a href="/api/logout">
-            <LogOut className="h-4 w-4" />
-            Log out
-          </a>
-        </Button>
       </SidebarFooter>
     </Sidebar>
   );

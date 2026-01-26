@@ -161,12 +161,12 @@ export default function TargetingPage() {
   const activeTargets = targets?.filter((t) => t.isActive) || [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Demographic Targeting</h1>
-          <p className="text-muted-foreground">
-            Define your target audiences for better social media engagement
+          <h1 className="text-3xl font-bold tracking-tight">Demographic Targeting</h1>
+          <p className="text-muted-foreground mt-1">
+            Define your target audiences
           </p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -340,40 +340,49 @@ export default function TargetingPage() {
 
       {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
-          <CardContent className="p-6">
+        <Card className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent" />
+          <CardContent className="p-6 relative">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm text-muted-foreground">Target Audiences</p>
-                <p className="text-2xl font-bold" data-testid="stat-total-audiences">
+                <p className="text-sm font-medium text-muted-foreground">Target Audiences</p>
+                <p className="text-3xl font-bold mt-1" data-testid="stat-total-audiences">
                   {targets?.length || 0}
                 </p>
               </div>
-              <Users className="h-8 w-8 text-primary" />
+              <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                <Users className="h-6 w-6 text-primary" />
+              </div>
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-6">
+        <Card className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent" />
+          <CardContent className="p-6 relative">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm text-muted-foreground">Active Targeting</p>
-                <p className="text-2xl font-bold" data-testid="stat-active-audiences">
+                <p className="text-sm font-medium text-muted-foreground">Active Targeting</p>
+                <p className="text-3xl font-bold mt-1" data-testid="stat-active-audiences">
                   {activeTargets.length}
                 </p>
               </div>
-              <Target className="h-8 w-8 text-green-500" />
+              <div className="h-12 w-12 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+                <Target className="h-6 w-6 text-emerald-500" />
+              </div>
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-6">
+        <Card className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent" />
+          <CardContent className="p-6 relative">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm text-muted-foreground">Est. Reach</p>
-                <p className="text-2xl font-bold">~125K</p>
+                <p className="text-sm font-medium text-muted-foreground">Est. Reach</p>
+                <p className="text-3xl font-bold mt-1">~125K</p>
               </div>
-              <Users className="h-8 w-8 text-accent" />
+              <div className="h-12 w-12 rounded-xl bg-blue-500/10 flex items-center justify-center">
+                <Users className="h-6 w-6 text-blue-500" />
+              </div>
             </div>
           </CardContent>
         </Card>
