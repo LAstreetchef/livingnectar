@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { FloatingBuyWidget } from "@/components/floating-buy-widget";
 import { 
   Sparkles, 
   Heart, 
@@ -387,6 +388,8 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
+
+      <FloatingBuyWidget />
     </div>
   );
 }
