@@ -324,7 +324,7 @@ export default function DashboardHome() {
               className="flex items-center gap-2 mb-2"
             >
               <Flame className="h-5 w-5 text-accent" />
-              <span className="text-sm font-medium text-primary-foreground/80">Active streak: 7 days</span>
+              <span className="text-sm font-medium text-primary-foreground/80" data-testid="text-hero-streak">Active streak: 7 days</span>
             </motion.div>
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
@@ -351,23 +351,24 @@ export default function DashboardHome() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
               className="flex flex-wrap items-center gap-6 mt-6"
+              data-testid="hero-quick-stats"
             >
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2" data-testid="hero-stat-posts">
                 <div className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
                 <span className="text-sm">
-                  <span className="font-bold">{publishedPosts.length}</span> posts this month
+                  <span className="font-bold" data-testid="text-hero-posts-count">{publishedPosts.length}</span> posts this month
                 </span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2" data-testid="hero-stat-engagement">
                 <TrendingUp className="h-4 w-4 text-emerald-400" />
                 <span className="text-sm">
-                  <span className="font-bold">+23%</span> engagement
+                  <span className="font-bold" data-testid="text-hero-engagement">+23%</span> engagement
                 </span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2" data-testid="hero-stat-automations">
                 <Target className="h-4 w-4 text-accent" />
                 <span className="text-sm">
-                  <span className="font-bold">{activeRules.length}</span> automations active
+                  <span className="font-bold" data-testid="text-hero-automations-count">{activeRules.length}</span> automations active
                 </span>
               </div>
             </motion.div>
@@ -424,8 +425,8 @@ export default function DashboardHome() {
               <CardContent className="p-6 relative">
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-sm font-medium text-muted-foreground">{stat.title}</p>
-                    <p className="text-3xl font-bold mt-1">
+                    <p className="text-sm font-medium text-muted-foreground" data-testid={`text-stat-label-${stat.title.toLowerCase().replace(" ", "-")}`}>{stat.title}</p>
+                    <p className="text-3xl font-bold mt-1" data-testid={`text-stat-value-${stat.title.toLowerCase().replace(" ", "-")}`}>
                       {postsLoading && stat.title === "Scheduled" ? (
                         <Skeleton className="h-9 w-16" />
                       ) : (
@@ -444,18 +445,18 @@ export default function DashboardHome() {
                 <div className="flex items-center gap-1.5 mt-3">
                   {stat.change !== undefined ? (
                     <>
-                      <div className={`flex items-center gap-1 ${stat.changeType === "increase" ? "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10" : "text-red-600 dark:text-red-400 bg-red-500/10"} px-2 py-0.5 rounded-full`}>
+                      <div className={`flex items-center gap-1 ${stat.changeType === "increase" ? "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10" : "text-red-600 dark:text-red-400 bg-red-500/10"} px-2 py-0.5 rounded-full`} data-testid={`badge-stat-change-${stat.title.toLowerCase().replace(" ", "-")}`}>
                         {stat.changeType === "increase" ? (
                           <TrendingUp className="h-3 w-3" />
                         ) : (
                           <TrendingDown className="h-3 w-3" />
                         )}
-                        <span className="text-xs font-medium">{stat.changeType === "increase" ? "+" : ""}{stat.change}%</span>
+                        <span className="text-xs font-medium" data-testid={`text-stat-change-value-${stat.title.toLowerCase().replace(" ", "-")}`}>{stat.changeType === "increase" ? "+" : ""}{stat.change}%</span>
                       </div>
-                      <span className="text-xs text-muted-foreground">this week</span>
+                      <span className="text-xs text-muted-foreground" data-testid={`text-stat-change-period-${stat.title.toLowerCase().replace(" ", "-")}`}>this week</span>
                     </>
                   ) : (
-                    <span className="text-xs text-muted-foreground">{stat.subtitle}</span>
+                    <span className="text-xs text-muted-foreground" data-testid={`text-stat-subtitle-${stat.title.toLowerCase().replace(" ", "-")}`}>{stat.subtitle}</span>
                   )}
                 </div>
               </CardContent>
@@ -478,26 +479,18 @@ export default function DashboardHome() {
             >
               <Link href={feature.href}>
                 <Card
-                  className="group cursor-pointer h-full overflow-hidden border-0 shadow-lg"
+                  className="group cursor-pointer h-full overflow-visible border-0 shadow-lg hover-elevate"
                   data-testid={`feature-card-${feature.title.toLowerCase().replace(" ", "-")}`}
                 >
-                  <CardContent className="p-6 h-full relative">
-                    <motion.div
-                      className={`absolute inset-0 bg-gradient-to-br ${feature.gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}
-                    />
+                  <CardContent className="p-6 h-full">
                     <div className={`h-12 w-12 rounded-xl bg-gradient-to-br ${feature.gradient} flex items-center justify-center mb-4 shadow-lg`}>
                       <feature.icon className="h-6 w-6 text-white" />
                     </div>
-                    <h3 className="font-semibold mb-1">{feature.title}</h3>
-                    <p className="text-sm text-muted-foreground">{feature.description}</p>
-                    <motion.div
-                      className="flex items-center gap-1 mt-4 text-sm font-medium text-primary"
-                      initial={{ opacity: 0, x: -10 }}
-                      whileHover={{ x: 5 }}
-                    >
-                      <span className="opacity-0 group-hover:opacity-100 transition-opacity">Open</span>
-                      <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </motion.div>
+                    <h3 className="font-semibold mb-1" data-testid={`text-feature-title-${feature.title.toLowerCase().replace(" ", "-")}`}>{feature.title}</h3>
+                    <p className="text-sm text-muted-foreground" data-testid={`text-feature-desc-${feature.title.toLowerCase().replace(" ", "-")}`}>{feature.description}</p>
+                    <div className="flex items-center gap-1 mt-4 text-sm font-medium text-primary">
+                      <ChevronRight className="h-4 w-4" />
+                    </div>
                   </CardContent>
                 </Card>
               </Link>
@@ -514,16 +507,16 @@ export default function DashboardHome() {
             <div className="flex items-center justify-between gap-4">
               <div>
                 <CardTitle data-testid="text-engagement-chart-title">Engagement Overview</CardTitle>
-                <p className="text-sm text-muted-foreground mt-1">Weekly performance across platforms</p>
+                <p className="text-sm text-muted-foreground mt-1" data-testid="text-engagement-chart-subtitle">Weekly performance across platforms</p>
               </div>
-              <Badge variant="secondary" className="gap-1">
+              <Badge variant="secondary" className="gap-1" data-testid="badge-engagement-trend">
                 <TrendingUp className="h-3 w-3" />
-                +12% this week
+                <span data-testid="text-engagement-trend-value">+12% this week</span>
               </Badge>
             </div>
           </CardHeader>
           <CardContent>
-            <div className="h-[280px] mt-4">
+            <div className="h-[280px] mt-4" data-testid="chart-engagement-container">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={engagementData}>
                   <defs>
@@ -569,22 +562,23 @@ export default function DashboardHome() {
           </CardHeader>
           <CardContent className="space-y-3">
             {aiInsights.map((insight, index) => (
-              <motion.div
+              <motion.button
                 key={index}
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.1 * index }}
                 whileHover={{ scale: 1.02 }}
                 onClick={() => setSelectedInsight(selectedInsight === index ? null : index)}
-                className={`p-3 rounded-xl cursor-pointer transition-colors ${insight.bgColor} border border-transparent hover:border-border`}
-                data-testid={`insight-card-${index}`}
+                className={`w-full text-left p-3 rounded-xl cursor-pointer ${insight.bgColor} hover-elevate`}
+                data-testid={`button-insight-${index}`}
+                aria-expanded={selectedInsight === index}
               >
                 <div className="flex items-start gap-3">
                   <div className={`h-8 w-8 rounded-lg ${insight.bgColor} flex items-center justify-center shrink-0`}>
                     <insight.icon className={`h-4 w-4 ${insight.color}`} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-sm">{insight.title}</p>
+                    <p className="font-medium text-sm" data-testid={`text-insight-title-${index}`}>{insight.title}</p>
                     <AnimatePresence>
                       {selectedInsight === index && (
                         <motion.p
@@ -592,15 +586,16 @@ export default function DashboardHome() {
                           animate={{ opacity: 1, height: "auto" }}
                           exit={{ opacity: 0, height: 0 }}
                           className="text-xs text-muted-foreground mt-1"
+                          data-testid={`text-insight-description-${index}`}
                         >
                           {insight.description}
                         </motion.p>
                       )}
                     </AnimatePresence>
                   </div>
-                  <ChevronRight className={`h-4 w-4 text-muted-foreground transition-transform ${selectedInsight === index ? "rotate-90" : ""}`} />
+                  <ChevronRight className={`h-4 w-4 text-muted-foreground transition-transform ${selectedInsight === index ? "rotate-90" : ""}`} data-testid={`icon-insight-chevron-${index}`} />
                 </div>
-              </motion.div>
+              </motion.button>
             ))}
           </CardContent>
         </Card>
@@ -612,10 +607,10 @@ export default function DashboardHome() {
         <Card className="border-0 shadow-lg">
           <CardHeader className="pb-2">
             <CardTitle data-testid="text-platform-distribution-title">Platform Distribution</CardTitle>
-            <p className="text-sm text-muted-foreground">Engagement by platform</p>
+            <p className="text-sm text-muted-foreground" data-testid="text-platform-distribution-subtitle">Engagement by platform</p>
           </CardHeader>
           <CardContent>
-            <div className="h-[200px]">
+            <div className="h-[200px]" data-testid="chart-platform-container">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -641,12 +636,12 @@ export default function DashboardHome() {
                 </PieChart>
               </ResponsiveContainer>
             </div>
-            <div className="grid grid-cols-2 gap-2 mt-4">
+            <div className="grid grid-cols-2 gap-2 mt-4" data-testid="platform-legend">
               {platformData.map((platform) => (
-                <div key={platform.name} className="flex items-center gap-2">
+                <div key={platform.name} className="flex items-center gap-2" data-testid={`platform-legend-${platform.name.toLowerCase()}`}>
                   <div className="h-3 w-3 rounded-full" style={{ backgroundColor: platform.color }} />
-                  <span className="text-xs text-muted-foreground">{platform.name}</span>
-                  <span className="text-xs font-medium ml-auto">{platform.value}%</span>
+                  <span className="text-xs text-muted-foreground" data-testid={`text-platform-name-${platform.name.toLowerCase()}`}>{platform.name}</span>
+                  <span className="text-xs font-medium ml-auto" data-testid={`text-platform-value-${platform.name.toLowerCase()}`}>{platform.value}%</span>
                 </div>
               ))}
             </div>
@@ -658,7 +653,7 @@ export default function DashboardHome() {
           <CardHeader className="flex flex-row items-center justify-between gap-4 pb-2">
             <div>
               <CardTitle data-testid="text-activity-title">Recent Activity</CardTitle>
-              <p className="text-sm text-muted-foreground mt-1">Your latest updates and interactions</p>
+              <p className="text-sm text-muted-foreground mt-1" data-testid="text-activity-subtitle">Your latest updates and interactions</p>
             </div>
             <Button variant="outline" size="sm" data-testid="button-view-all-activity">
               View All
@@ -673,17 +668,17 @@ export default function DashboardHome() {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.1 * index }}
-                  className="flex items-start gap-4 p-3 rounded-xl bg-muted/30 hover:bg-muted/50 transition-colors"
+                  className="flex items-start gap-4 p-3 rounded-xl bg-muted/30 hover-elevate"
                   data-testid={`activity-item-${activity.id}`}
                 >
                   <div className={`h-10 w-10 rounded-lg bg-background flex items-center justify-center shrink-0 shadow-sm`}>
                     <activity.icon className={`h-5 w-5 ${activity.color}`} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium">{activity.text}</p>
+                    <p className="text-sm font-medium" data-testid={`text-activity-text-${activity.id}`}>{activity.text}</p>
                     <div className="flex items-center gap-2 mt-1">
                       <Clock className="h-3 w-3 text-muted-foreground" />
-                      <span className="text-xs text-muted-foreground">{activity.time}</span>
+                      <span className="text-xs text-muted-foreground" data-testid={`text-activity-time-${activity.id}`}>{activity.time}</span>
                     </div>
                   </div>
                 </motion.div>
@@ -699,7 +694,7 @@ export default function DashboardHome() {
           <CardHeader className="flex flex-row items-center justify-between gap-4 pb-4">
             <div>
               <CardTitle data-testid="text-recent-posts-title">Recent Posts</CardTitle>
-              <p className="text-sm text-muted-foreground mt-1">Your latest content across platforms</p>
+              <p className="text-sm text-muted-foreground mt-1" data-testid="text-recent-posts-subtitle">Your latest content across platforms</p>
             </div>
             <Button variant="outline" size="sm" asChild data-testid="button-view-all-posts">
               <Link href="/dashboard/schedule">
@@ -721,34 +716,36 @@ export default function DashboardHome() {
                   const PlatformIcon = platformIcons[post.platform as keyof typeof platformIcons];
                   const platformColor = platformColors[post.platform as keyof typeof platformColors] || "text-foreground";
                   return (
-                    <motion.div
-                      key={post.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.05 * index }}
-                      whileHover={{ y: -4 }}
-                      className="p-4 rounded-xl bg-muted/30 border border-transparent hover:border-border hover:bg-muted/50 transition-all cursor-pointer"
-                      data-testid={`post-item-${post.id}`}
-                    >
-                      <div className="flex items-center gap-3 mb-3">
-                        <div className="h-8 w-8 rounded-lg bg-background flex items-center justify-center shadow-sm">
-                          {PlatformIcon && <PlatformIcon className={`h-4 w-4 ${platformColor}`} />}
+                    <Link key={post.id} href="/dashboard/schedule">
+                      <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.05 * index }}
+                        whileHover={{ y: -4 }}
+                        className="p-4 rounded-xl bg-muted/30 overflow-visible hover-elevate transition-all"
+                        data-testid={`post-item-${post.id}`}
+                      >
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="h-8 w-8 rounded-lg bg-background flex items-center justify-center shadow-sm">
+                            {PlatformIcon && <PlatformIcon className={`h-4 w-4 ${platformColor}`} />}
+                          </div>
+                          <Badge
+                            variant={post.status === "published" ? "default" : post.status === "scheduled" ? "secondary" : "outline"}
+                            className="text-xs"
+                            data-testid={`badge-post-status-${post.id}`}
+                          >
+                            {post.status}
+                          </Badge>
                         </div>
-                        <Badge
-                          variant={post.status === "published" ? "default" : post.status === "scheduled" ? "secondary" : "outline"}
-                          className="text-xs"
-                        >
-                          {post.status}
-                        </Badge>
-                      </div>
-                      <p className="text-sm text-foreground line-clamp-2 font-medium">{post.content}</p>
-                      {post.scheduledFor && (
-                        <div className="flex items-center gap-1 mt-3 text-xs text-muted-foreground">
-                          <Calendar className="h-3 w-3" />
-                          {new Date(post.scheduledFor).toLocaleDateString()}
-                        </div>
-                      )}
-                    </motion.div>
+                        <p className="text-sm text-foreground line-clamp-2 font-medium" data-testid={`text-post-content-${post.id}`}>{post.content}</p>
+                        {post.scheduledFor && (
+                          <div className="flex items-center gap-1 mt-3 text-xs text-muted-foreground" data-testid={`text-post-date-${post.id}`}>
+                            <Calendar className="h-3 w-3" />
+                            {new Date(post.scheduledFor).toLocaleDateString()}
+                          </div>
+                        )}
+                      </motion.div>
+                    </Link>
                   );
                 })}
               </div>
@@ -761,9 +758,9 @@ export default function DashboardHome() {
                 <div className="h-16 w-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-4">
                   <PenSquare className="h-8 w-8 text-muted-foreground" />
                 </div>
-                <h3 className="font-medium mb-1">No posts yet</h3>
-                <p className="text-sm text-muted-foreground mb-4">Get started by creating your first post</p>
-                <Button asChild>
+                <h3 className="font-medium mb-1" data-testid="text-empty-posts-title">No posts yet</h3>
+                <p className="text-sm text-muted-foreground mb-4" data-testid="text-empty-posts-description">Get started by creating your first post</p>
+                <Button asChild data-testid="button-create-first-post">
                   <Link href="/dashboard/compose">Create Post</Link>
                 </Button>
               </motion.div>
