@@ -1,23 +1,36 @@
 const SHOPIFY_STORE_DOMAIN = "living-nectar.myshopify.com";
+const SHOPIFY_API_VERSION = "2024-10";
 
 interface LineItem {
   variantId: string;
   quantity: number;
 }
 
-interface CheckoutCreateResponse {
+interface CartCreateResponse {
   data: {
-    checkoutCreate: {
-      checkout: {
+    cartCreate: {
+      cart: {
         id: string;
-        webUrl: string;
+        checkoutUrl: string;
       } | null;
-      checkoutUserErrors: Array<{
+      userErrors: Array<{
         field: string[];
         message: string;
       }>;
     };
   };
+  errors?: Array<{ message: string }>;
+}
+
+interface ProductsResponse {
+  data?: {
+    products: {
+      edges: Array<{
+        node: any;
+      }>;
+    };
+  };
+  errors?: Array<{ message: string }>;
 }
 
 export async function createShopifyCheckout(lineItems: LineItem[]): Promise<{ checkoutUrl: string }> {
@@ -27,21 +40,21 @@ export async function createShopifyCheckout(lineItems: LineItem[]): Promise<{ ch
     throw new Error("Shopify Storefront Access Token not configured");
   }
 
-  const formattedLineItems = lineItems.map(item => ({
-    variantId: item.variantId.startsWith("gid://")
+  const formattedLines = lineItems.map(item => ({
+    merchandiseId: item.variantId.startsWith("gid://")
       ? item.variantId
       : `gid://shopify/ProductVariant/${item.variantId}`,
     quantity: item.quantity,
   }));
 
   const mutation = `
-    mutation checkoutCreate($input: CheckoutCreateInput!) {
-      checkoutCreate(input: $input) {
-        checkout {
+    mutation cartCreate($input: CartInput!) {
+      cartCreate(input: $input) {
+        cart {
           id
-          webUrl
+          checkoutUrl
         }
-        checkoutUserErrors {
+        userErrors {
           field
           message
         }
@@ -49,7 +62,7 @@ export async function createShopifyCheckout(lineItems: LineItem[]): Promise<{ ch
     }
   `;
 
-  const response = await fetch(`https://${SHOPIFY_STORE_DOMAIN}/api/2024-01/graphql.json`, {
+  const response = await fetch(`https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -59,32 +72,44 @@ export async function createShopifyCheckout(lineItems: LineItem[]): Promise<{ ch
       query: mutation,
       variables: {
         input: {
-          lineItems: formattedLineItems,
+          lines: formattedLines,
         },
       },
     }),
   });
 
+  const responseText = await response.text();
+  
   if (!response.ok) {
-    const errorText = await response.text();
-    console.error("Shopify API error:", errorText);
-    throw new Error("Failed to create Shopify checkout");
+    console.error("Shopify API error (status", response.status, "):", responseText);
+    throw new Error("Failed to create Shopify cart");
   }
 
-  const result: CheckoutCreateResponse = await response.json();
+  let result: CartCreateResponse;
+  try {
+    result = JSON.parse(responseText);
+  } catch (e) {
+    console.error("Failed to parse Shopify response:", responseText);
+    throw new Error("Invalid response from Shopify");
+  }
 
-  if (result.data.checkoutCreate.checkoutUserErrors.length > 0) {
-    const errors = result.data.checkoutCreate.checkoutUserErrors;
-    console.error("Shopify checkout errors:", errors);
+  if (result.errors && result.errors.length > 0) {
+    console.error("Shopify GraphQL errors:", result.errors);
+    throw new Error(result.errors[0].message || "Shopify API error");
+  }
+
+  if (result.data.cartCreate.userErrors.length > 0) {
+    const errors = result.data.cartCreate.userErrors;
+    console.error("Shopify cart errors:", errors);
     throw new Error(errors[0].message);
   }
 
-  if (!result.data.checkoutCreate.checkout) {
-    throw new Error("Failed to create checkout");
+  if (!result.data.cartCreate.cart) {
+    throw new Error("Failed to create cart");
   }
 
   return {
-    checkoutUrl: result.data.checkoutCreate.checkout.webUrl,
+    checkoutUrl: result.data.cartCreate.cart.checkoutUrl,
   };
 }
 
@@ -137,7 +162,7 @@ export async function getShopifyProducts() {
     }
   `;
 
-  const response = await fetch(`https://${SHOPIFY_STORE_DOMAIN}/api/2024-01/graphql.json`, {
+  const response = await fetch(`https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -146,12 +171,30 @@ export async function getShopifyProducts() {
     body: JSON.stringify({ query }),
   });
 
+  const responseText = await response.text();
+
   if (!response.ok) {
-    const errorText = await response.text();
-    console.error("Shopify API error:", errorText);
+    console.error("Shopify API error (status", response.status, "):", responseText);
     throw new Error("Failed to fetch products from Shopify");
   }
 
-  const result = await response.json();
+  let result: ProductsResponse;
+  try {
+    result = JSON.parse(responseText);
+  } catch (e) {
+    console.error("Failed to parse Shopify response:", responseText);
+    throw new Error("Invalid response from Shopify");
+  }
+
+  if (result.errors && result.errors.length > 0) {
+    console.error("Shopify GraphQL errors:", result.errors);
+    throw new Error(result.errors[0].message || "Shopify API error");
+  }
+
+  if (!result.data?.products) {
+    console.error("Unexpected Shopify response structure:", result);
+    throw new Error("Invalid product data from Shopify");
+  }
+
   return result.data.products.edges.map((edge: any) => edge.node);
 }
