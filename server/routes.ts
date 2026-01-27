@@ -31,9 +31,26 @@ export async function registerRoutes(
 
   // Simple code-based access verification
   const ACCESS_CODE = "888888";
+  const ADMIN_USER_ID = "admin"; // Default user ID for code-based access
+  
+  // Middleware to check code-based authentication
+  const isCodeAuthenticated = (req: any, res: any, next: any) => {
+    const accessCookie = req.cookies?.dashboard_access;
+    if (accessCookie === "verified") {
+      // Set a dummy user object for compatibility
+      req.codeUser = { id: ADMIN_USER_ID };
+      return next();
+    }
+    return res.status(401).json({ message: "Unauthorized" });
+  };
   
   app.post("/api/access/verify", (req, res) => {
     const { code } = req.body;
+    
+    // Validate code format
+    if (!code || typeof code !== "string" || !/^\d{6}$/.test(code)) {
+      return res.status(400).json({ message: "Invalid code format" });
+    }
     
     if (code === ACCESS_CODE) {
       // Set a cookie to mark as authenticated
@@ -87,9 +104,9 @@ export async function registerRoutes(
   // === PROTECTED ROUTES ===
 
   // Social Posts
-  app.get("/api/social-posts", isAuthenticated, async (req: any, res) => {
+  app.get("/api/social-posts", isCodeAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       const posts = await storage.getSocialPosts(userId);
       res.json(posts);
     } catch (error) {
@@ -98,9 +115,9 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/social-posts", isAuthenticated, async (req: any, res) => {
+  app.post("/api/social-posts", isCodeAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       const parsed = insertSocialPostSchema.parse({ ...req.body, userId });
       const post = await storage.createSocialPost(parsed);
       res.status(201).json(post);
@@ -113,10 +130,10 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/social-posts/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/social-posts/:id", isCodeAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       
       // Verify ownership
       const existing = await storage.getSocialPost(id);
@@ -140,10 +157,10 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/social-posts/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/social-posts/:id", isCodeAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       
       // Verify ownership
       const existing = await storage.getSocialPost(id);
@@ -163,9 +180,9 @@ export async function registerRoutes(
   });
 
   // Automation Rules
-  app.get("/api/automation-rules", isAuthenticated, async (req: any, res) => {
+  app.get("/api/automation-rules", isCodeAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       const rules = await storage.getAutomationRules(userId);
       res.json(rules);
     } catch (error) {
@@ -174,9 +191,9 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/automation-rules", isAuthenticated, async (req: any, res) => {
+  app.post("/api/automation-rules", isCodeAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       const parsed = insertAutomationRuleSchema.parse({ ...req.body, userId });
       const rule = await storage.createAutomationRule(parsed);
       res.status(201).json(rule);
@@ -189,10 +206,10 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/automation-rules/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/automation-rules/:id", isCodeAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       
       // Verify ownership
       const existing = await storage.getAutomationRule(id);
@@ -216,10 +233,10 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/automation-rules/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/automation-rules/:id", isCodeAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       
       // Verify ownership
       const existing = await storage.getAutomationRule(id);
@@ -239,9 +256,9 @@ export async function registerRoutes(
   });
 
   // Keywords
-  app.get("/api/keywords", isAuthenticated, async (req: any, res) => {
+  app.get("/api/keywords", isCodeAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       const keywordList = await storage.getKeywords(userId);
       res.json(keywordList);
     } catch (error) {
@@ -250,9 +267,9 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/keywords", isAuthenticated, async (req: any, res) => {
+  app.post("/api/keywords", isCodeAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       const parsed = insertKeywordSchema.parse({ ...req.body, userId });
       const keyword = await storage.createKeyword(parsed);
       res.status(201).json(keyword);
@@ -265,10 +282,10 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/keywords/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/keywords/:id", isCodeAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       
       // Verify ownership
       const existing = await storage.getKeyword(id);
@@ -292,10 +309,10 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/keywords/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/keywords/:id", isCodeAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       
       // Verify ownership
       const existing = await storage.getKeyword(id);
@@ -315,9 +332,9 @@ export async function registerRoutes(
   });
 
   // Demographic Targets
-  app.get("/api/demographic-targets", isAuthenticated, async (req: any, res) => {
+  app.get("/api/demographic-targets", isCodeAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       const targets = await storage.getDemographicTargets(userId);
       res.json(targets);
     } catch (error) {
@@ -326,9 +343,9 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/demographic-targets", isAuthenticated, async (req: any, res) => {
+  app.post("/api/demographic-targets", isCodeAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       const parsed = insertDemographicTargetSchema.parse({ ...req.body, userId });
       const target = await storage.createDemographicTarget(parsed);
       res.status(201).json(target);
@@ -341,10 +358,10 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/demographic-targets/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/demographic-targets/:id", isCodeAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       
       // Verify ownership
       const existing = await storage.getDemographicTarget(id);
@@ -368,10 +385,10 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/demographic-targets/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/demographic-targets/:id", isCodeAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       
       // Verify ownership
       const existing = await storage.getDemographicTarget(id);
@@ -391,9 +408,9 @@ export async function registerRoutes(
   });
 
   // Analytics (read-only)
-  app.get("/api/analytics", isAuthenticated, async (req: any, res) => {
+  app.get("/api/analytics", isCodeAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       const snapshots = await storage.getAnalyticsSnapshots(userId);
       res.json(snapshots);
     } catch (error) {
@@ -438,9 +455,9 @@ export async function registerRoutes(
   });
 
   // Social Connections
-  app.get("/api/social-connections", isAuthenticated, async (req: any, res) => {
+  app.get("/api/social-connections", isCodeAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       const connections = await storage.getSocialConnections(userId);
       
       // Return connection status without exposing tokens
@@ -460,9 +477,9 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/social-connections/:platform/disconnect", isAuthenticated, async (req: any, res) => {
+  app.post("/api/social-connections/:platform/disconnect", isCodeAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       const { platform } = req.params;
       
       await storage.disconnectPlatform(userId, platform);
@@ -481,7 +498,7 @@ export async function registerRoutes(
   };
 
   // Twitter/X OAuth 2.0
-  app.get("/api/auth/twitter", isAuthenticated, async (req: any, res) => {
+  app.get("/api/auth/twitter", isCodeAuthenticated, async (req: any, res) => {
     try {
       const clientId = process.env.TWITTER_CLIENT_ID;
       if (!clientId) {
@@ -490,7 +507,7 @@ export async function registerRoutes(
       
       const baseUrl = getBaseUrl(req);
       const redirectUri = `${baseUrl}/api/auth/twitter/callback`;
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       const nonce = generateSecureNonce();
       const state = await generateStateWithHmac(userId, nonce);
       const codeVerifier = generateCodeVerifier();
@@ -606,7 +623,7 @@ export async function registerRoutes(
   });
 
   // Facebook/Instagram Meta OAuth
-  app.get("/api/auth/facebook", isAuthenticated, async (req: any, res) => {
+  app.get("/api/auth/facebook", isCodeAuthenticated, async (req: any, res) => {
     try {
       const clientId = process.env.FACEBOOK_APP_ID;
       if (!clientId) {
@@ -615,7 +632,7 @@ export async function registerRoutes(
       
       const baseUrl = getBaseUrl(req);
       const redirectUri = `${baseUrl}/api/auth/facebook/callback`;
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       const nonce = generateSecureNonce();
       const state = await generateStateWithHmac(userId, nonce);
       
@@ -721,7 +738,7 @@ export async function registerRoutes(
   });
 
   // LinkedIn OAuth
-  app.get("/api/auth/linkedin", isAuthenticated, async (req: any, res) => {
+  app.get("/api/auth/linkedin", isCodeAuthenticated, async (req: any, res) => {
     try {
       const clientId = process.env.LINKEDIN_CLIENT_ID;
       if (!clientId) {
@@ -730,7 +747,7 @@ export async function registerRoutes(
       
       const baseUrl = getBaseUrl(req);
       const redirectUri = `${baseUrl}/api/auth/linkedin/callback`;
-      const userId = req.user?.claims?.sub;
+      const userId = req.codeUser?.id;
       const nonce = generateSecureNonce();
       const state = await generateStateWithHmac(userId, nonce);
       
