@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
+import { createShopifyCheckout, getShopifyProducts } from "./lib/shopify";
 import { 
   insertSubscriberSchema, 
   insertSocialPostSchema,
@@ -365,6 +366,41 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error fetching analytics:", error);
       res.status(500).json({ message: "Failed to fetch analytics" });
+    }
+  });
+
+  // Shopify Integration
+  app.get("/api/products", async (req, res) => {
+    try {
+      const products = await getShopifyProducts();
+      res.json(products);
+    } catch (error: any) {
+      console.error("Error fetching Shopify products:", error);
+      res.status(500).json({ message: error.message || "Failed to fetch products" });
+    }
+  });
+
+  app.post("/api/checkout", async (req, res) => {
+    try {
+      const { lineItems } = req.body;
+      
+      if (!lineItems || !Array.isArray(lineItems) || lineItems.length === 0) {
+        return res.status(400).json({ message: "lineItems array is required" });
+      }
+      
+      for (const item of lineItems) {
+        if (!item.variantId || typeof item.quantity !== "number" || item.quantity < 1) {
+          return res.status(400).json({ 
+            message: "Each line item must have variantId (string) and quantity (positive number)" 
+          });
+        }
+      }
+      
+      const result = await createShopifyCheckout(lineItems);
+      res.json(result);
+    } catch (error: any) {
+      console.error("Error creating Shopify checkout:", error);
+      res.status(500).json({ message: error.message || "Failed to create checkout" });
     }
   });
 
