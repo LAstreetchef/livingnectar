@@ -229,7 +229,7 @@ export default function LandingPage() {
           <div className="flex items-center justify-between h-16 gap-4">
             <div className="flex items-center gap-2">
               <TreePalm className="h-7 w-7 text-accent" />
-              <span className="font-serif text-xl font-semibold text-primary-foreground">Living Nectar</span>
+              <span className="font-serif text-xl font-semibold text-primary-foreground" data-testid="text-nav-brand">Living Nectar</span>
             </div>
             <div className="hidden md:flex items-center gap-6">
               <a href="#story" className="text-sm text-primary-foreground/80 transition-colors" data-testid="link-story">Our Story</a>
@@ -271,7 +271,7 @@ export default function LandingPage() {
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             {/* Left Column - Text */}
             <div className="text-center lg:text-left space-y-6">
-              <Badge variant="secondary" className="gap-1 bg-accent/20 text-accent border-accent/30 backdrop-blur-sm">
+              <Badge variant="secondary" className="gap-1 bg-accent/20 text-accent border-accent/30 backdrop-blur-sm" data-testid="badge-hero">
                 <Leaf className="h-3 w-3" />
                 Wild-Harvested from Ancient Palms
               </Badge>
@@ -284,7 +284,7 @@ export default function LandingPage() {
                 Nature's Ancient Superfood — Wild-Harvested, Naturally Fermented, Alive with Probiotics. 
                 A 5,000-year tradition from the jungles of Southern India.
               </p>
-              <p className="font-serif text-accent italic text-lg">
+              <p className="font-serif text-accent italic text-lg" data-testid="text-hero-tagline">
                 "From Ancient Palms to Your Table"
               </p>
               <div className="flex flex-wrap gap-4 justify-center lg:justify-start">
@@ -303,7 +303,7 @@ export default function LandingPage() {
                     <Star key={i} className="h-5 w-5 fill-accent text-accent" />
                   ))}
                 </div>
-                <span className="text-sm text-white/80">Trusted by 10,000+ wellness enthusiasts</span>
+                <span className="text-sm text-white/80" data-testid="text-hero-trust">Trusted by 10,000+ wellness enthusiasts</span>
               </div>
             </div>
 
@@ -352,14 +352,14 @@ export default function LandingPage() {
           className={`relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 transition-all duration-1000 ${isVisible["story-section"] ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
         >
           <div className="text-center mb-16">
-            <Badge variant="secondary" className="mb-4 gap-1">
+            <Badge variant="secondary" className="mb-4 gap-1" data-testid="badge-story">
               <TreePalm className="h-3 w-3" />
               Our Heritage
             </Badge>
             <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6" data-testid="text-story-headline">
               A 5,000-Year Journey
             </h2>
-            <p className="text-muted-foreground max-w-3xl mx-auto text-lg">
+            <p className="text-muted-foreground max-w-3xl mx-auto text-lg" data-testid="text-story-description">
               From the ancient palmyra forests of Southern India, where generations of harvesters have perfected 
               the art of collecting nature's most precious nectar.
             </p>
@@ -378,7 +378,7 @@ export default function LandingPage() {
                   className="w-full h-48 md:h-64 object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                <p className="absolute bottom-3 left-3 right-3 text-white font-serif text-sm md:text-base">
+                <p className="absolute bottom-3 left-3 right-3 text-white font-serif text-sm md:text-base" data-testid={`text-gallery-caption-${index}`}>
                   {image.caption}
                 </p>
               </div>
@@ -418,14 +418,14 @@ export default function LandingPage() {
           className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 transition-all duration-1000 ${isVisible["benefits-section"] ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
         >
           <div className="text-center mb-16">
-            <Badge variant="secondary" className="mb-4 gap-1 bg-accent/20 text-accent border-accent/30">
+            <Badge variant="secondary" className="mb-4 gap-1 bg-accent/20 text-accent border-accent/30" data-testid="badge-benefits">
               <Sparkles className="h-3 w-3" />
               The Benefits
             </Badge>
             <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-primary-foreground mb-6" data-testid="text-benefits-headline">
               Sweetness That Nourishes
             </h2>
-            <p className="text-primary-foreground/80 max-w-2xl mx-auto text-lg">
+            <p className="text-primary-foreground/80 max-w-2xl mx-auto text-lg" data-testid="text-benefits-description">
               Refined sugar depletes your body. Living Nectar is the ancient alternative—packed with nutrients 
               that work with your body, not against it.
             </p>
@@ -448,9 +448,9 @@ export default function LandingPage() {
                     <div className="w-10 h-10 rounded-full bg-accent/20 backdrop-blur-sm flex items-center justify-center">
                       <benefit.icon className="h-5 w-5 text-accent" />
                     </div>
-                    <h3 className="font-serif text-xl font-semibold text-white">{benefit.title}</h3>
+                    <h3 className="font-serif text-xl font-semibold text-white" data-testid={`text-benefit-title-${index}`}>{benefit.title}</h3>
                   </div>
-                  <p className="text-white/80">{benefit.description}</p>
+                  <p className="text-white/80" data-testid={`text-benefit-description-${index}`}>{benefit.description}</p>
                 </div>
               </div>
             ))}
@@ -473,11 +473,11 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-black/50" />
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="text-center px-4">
-            <p className="font-serif text-3xl md:text-4xl lg:text-5xl text-white font-light mb-4 max-w-3xl">
+            <p className="font-serif text-3xl md:text-4xl lg:text-5xl text-white font-light mb-4 max-w-3xl" data-testid="text-quote-main">
               "Where ancient palms meet the morning mist, 
               nature creates its most precious gift."
             </p>
-            <p className="text-accent font-serif italic text-lg">— The Harvesters' Blessing</p>
+            <p className="text-accent font-serif italic text-lg" data-testid="text-quote-attribution">— The Harvesters' Blessing</p>
           </div>
         </div>
       </section>
@@ -494,7 +494,7 @@ export default function LandingPage() {
           className={`relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 transition-all duration-1000 ${isVisible["reviews-section"] ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
         >
           <div className="text-center mb-12">
-            <Badge variant="secondary" className="mb-4 gap-1">
+            <Badge variant="secondary" className="mb-4 gap-1" data-testid="badge-testimonials">
               <Star className="h-3 w-3" />
               Testimonials
             </Badge>
@@ -518,7 +518,7 @@ export default function LandingPage() {
                   <p className="font-semibold text-foreground text-lg" data-testid="text-testimonial-author">
                     {testimonials[currentTestimonial].author}
                   </p>
-                  <p className="text-muted-foreground">
+                  <p className="text-muted-foreground" data-testid="text-testimonial-title">
                     {testimonials[currentTestimonial].title}
                   </p>
                 </div>
@@ -564,7 +564,7 @@ export default function LandingPage() {
           className={`max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 transition-all duration-1000 ${isVisible["faq-section"] ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
         >
           <div className="text-center mb-12">
-            <Badge variant="secondary" className="mb-4 gap-1">
+            <Badge variant="secondary" className="mb-4 gap-1" data-testid="badge-faq">
               <ShieldCheck className="h-3 w-3" />
               FAQ
             </Badge>
@@ -578,7 +578,7 @@ export default function LandingPage() {
                 <AccordionTrigger className="text-left font-medium font-serif text-lg" data-testid={`accordion-faq-${index}`}>
                   {faq.question}
                 </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground leading-relaxed">
+                <AccordionContent className="text-muted-foreground leading-relaxed" data-testid={`text-faq-answer-${index}`}>
                   {faq.answer}
                 </AccordionContent>
               </AccordionItem>
@@ -600,7 +600,7 @@ export default function LandingPage() {
             <h2 className="font-serif text-2xl md:text-3xl lg:text-4xl font-bold text-primary-foreground mb-4" data-testid="text-newsletter-headline">
               Join the Wellness Circle
             </h2>
-            <p className="text-primary-foreground/80 mb-8 text-lg">
+            <p className="text-primary-foreground/80 mb-8 text-lg" data-testid="text-newsletter-description">
               Get recipes, exclusive offers, and wellness tips delivered to your inbox.
             </p>
             <form onSubmit={handleSubscribe} className="space-y-4 max-w-md mx-auto">
@@ -640,7 +640,7 @@ export default function LandingPage() {
                 {subscribeeMutation.isPending ? "Subscribing..." : "Subscribe Now"}
               </Button>
             </form>
-            <p className="text-sm text-primary-foreground/60 mt-4">
+            <p className="text-sm text-primary-foreground/60 mt-4" data-testid="text-newsletter-disclaimer">
               No spam, ever. Unsubscribe anytime.
             </p>
           </div>
@@ -653,7 +653,7 @@ export default function LandingPage() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-2">
               <TreePalm className="h-6 w-6 text-accent" />
-              <span className="font-serif text-xl font-semibold text-primary-foreground">Living Nectar</span>
+              <span className="font-serif text-xl font-semibold text-primary-foreground" data-testid="text-footer-brand">Living Nectar</span>
             </div>
             <div className="flex items-center gap-6">
               <a href="#story" className="text-sm text-primary-foreground/70 transition-colors" data-testid="link-footer-story">Our Story</a>
@@ -661,7 +661,7 @@ export default function LandingPage() {
               <a href="#reviews" className="text-sm text-primary-foreground/70 transition-colors" data-testid="link-footer-reviews">Reviews</a>
               <a href="#faq" className="text-sm text-primary-foreground/70 transition-colors" data-testid="link-footer-faq">FAQ</a>
             </div>
-            <p className="text-sm text-primary-foreground/60">
+            <p className="text-sm text-primary-foreground/60" data-testid="text-footer-copyright">
               © {new Date().getFullYear()} Living Nectar. All rights reserved.
             </p>
           </div>
