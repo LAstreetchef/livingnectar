@@ -1,4 +1,5 @@
 import { useLocation, Link } from "wouter";
+import { motion } from "framer-motion";
 import {
   Sidebar,
   SidebarContent,
@@ -71,6 +72,29 @@ const menuItems = [
   },
 ];
 
+const sidebarVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.05,
+      delayChildren: 0.1,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, x: -20 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: {
+      duration: 0.3,
+      ease: "easeOut",
+    },
+  },
+};
+
 export function AppSidebar() {
   const [location] = useLocation();
   const { user } = useAuth();
@@ -88,13 +112,13 @@ export function AppSidebar() {
   return (
     <Sidebar className="border-r-0">
       <SidebarHeader className="p-5 pb-6">
-        <Link href="/" className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary to-amber-500 flex items-center justify-center">
+        <Link href="/" className="flex items-center gap-3 group">
+          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary to-amber-500 flex items-center justify-center shadow-lg">
             <Leaf className="h-5 w-5 text-white" />
           </div>
           <div>
-            <span className="font-serif text-lg font-semibold block leading-tight">Living Nectar</span>
-            <span className="text-xs text-muted-foreground">Marketing Hub</span>
+            <span className="font-serif text-lg font-semibold block leading-tight" data-testid="text-brand-name">Living Nectar</span>
+            <span className="text-xs text-muted-foreground" data-testid="text-brand-tagline">Marketing Hub</span>
           </div>
         </Link>
       </SidebarHeader>
@@ -102,32 +126,61 @@ export function AppSidebar() {
       <SidebarContent className="px-3">
         <SidebarGroup>
           <SidebarGroupContent>
-            <SidebarMenu className="space-y-1">
-              {menuItems.map((item) => {
-                const isActive = location === item.url;
-                return (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={isActive}
-                      className="h-11 rounded-xl"
-                    >
-                      <Link href={item.url} data-testid={`sidebar-link-${item.title.toLowerCase().replace(" ", "-")}`}>
-                        <item.icon className="h-4 w-4" />
-                        <span className="font-medium">{item.title}</span>
-                        {isActive && <ChevronRight className="h-4 w-4 ml-auto opacity-70" />}
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
+            <motion.div
+              variants={sidebarVariants}
+              initial="hidden"
+              animate="visible"
+            >
+              <SidebarMenu className="space-y-1">
+                {menuItems.map((item, index) => {
+                  const isActive = location === item.url;
+                  return (
+                    <motion.div key={item.title} variants={itemVariants}>
+                      <SidebarMenuItem>
+                        <SidebarMenuButton
+                          asChild
+                          isActive={isActive}
+                          className="rounded-xl relative overflow-visible"
+                        >
+                          <Link href={item.url} data-testid={`sidebar-link-${item.title.toLowerCase().replace(" ", "-")}`}>
+                            {isActive && (
+                              <motion.div
+                                layoutId="activeIndicator"
+                                className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary rounded-r-full"
+                                initial={false}
+                                transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                              />
+                            )}
+                            <item.icon className="h-4 w-4" />
+                            <span className="font-medium">{item.title}</span>
+                            {isActive && (
+                              <motion.div
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 0.7 }}
+                                className="ml-auto"
+                              >
+                                <ChevronRight className="h-4 w-4" />
+                              </motion.div>
+                            )}
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    </motion.div>
+                  );
+                })}
+              </SidebarMenu>
+            </motion.div>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter className="p-4 mt-auto">
-        <div className="p-3 rounded-xl bg-muted/50">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          className="p-3 rounded-xl bg-muted/50"
+        >
           <div className="flex items-center gap-3 mb-3">
             <Avatar className="h-10 w-10 ring-2 ring-background">
               <AvatarImage src={user?.profileImageUrl || undefined} alt={user?.firstName || "User"} />
@@ -150,7 +203,7 @@ export function AppSidebar() {
               Sign out
             </a>
           </Button>
-        </div>
+        </motion.div>
       </SidebarFooter>
     </Sidebar>
   );
