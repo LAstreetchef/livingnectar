@@ -29,6 +29,39 @@ export async function registerRoutes(
 
   // === PUBLIC ROUTES ===
 
+  // Simple code-based access verification
+  const ACCESS_CODE = "888888";
+  
+  app.post("/api/access/verify", (req, res) => {
+    const { code } = req.body;
+    
+    if (code === ACCESS_CODE) {
+      // Set a cookie to mark as authenticated
+      res.cookie("dashboard_access", "verified", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      });
+      return res.json({ success: true });
+    }
+    
+    return res.status(401).json({ message: "Invalid access code" });
+  });
+
+  app.get("/api/access/check", (req, res) => {
+    const accessCookie = req.cookies?.dashboard_access;
+    if (accessCookie === "verified") {
+      return res.json({ authenticated: true });
+    }
+    return res.json({ authenticated: false });
+  });
+
+  app.post("/api/access/logout", (req, res) => {
+    res.clearCookie("dashboard_access");
+    return res.json({ success: true });
+  });
+
   // Newsletter Subscribers (public)
   app.post("/api/subscribers", async (req, res) => {
     try {

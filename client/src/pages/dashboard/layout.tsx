@@ -1,9 +1,9 @@
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/dashboard/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { useAuth } from "@/hooks/use-auth";
+import { useCodeAuth } from "@/hooks/use-code-auth";
 import { useEffect } from "react";
-import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Bell, Search } from "lucide-react";
@@ -13,21 +13,14 @@ interface DashboardLayoutProps {
 }
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
-  const { user, isLoading, isAuthenticated } = useAuth();
-  const { toast } = useToast();
+  const { isAuthenticated, isLoading } = useCodeAuth();
+  const [, setLocation] = useLocation();
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "Please log in to access the dashboard.",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
+      setLocation("/access");
     }
-  }, [isLoading, isAuthenticated, toast]);
+  }, [isLoading, isAuthenticated, setLocation]);
 
   if (isLoading) {
     return (

@@ -44,7 +44,6 @@ import {
 } from "lucide-react";
 import { SiInstagram, SiFacebook, SiX, SiLinkedin } from "react-icons/si";
 import type { SocialPost, AutomationRule, Keyword } from "@shared/schema";
-import { useAuth } from "@/hooks/use-auth";
 
 const platformIcons = {
   instagram: SiInstagram,
@@ -171,7 +170,6 @@ const activityFeed = [
 ];
 
 export default function DashboardHome() {
-  const { user } = useAuth();
   const [selectedInsight, setSelectedInsight] = useState<number | null>(null);
   
   const { data: posts, isLoading: postsLoading } = useQuery<SocialPost[]>({
@@ -264,7 +262,7 @@ export default function DashboardHome() {
     },
   ];
 
-  const userName = user?.firstName || user?.email?.split("@")[0] || "there";
+  const userName = "there";
 
   return (
     <motion.div

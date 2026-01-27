@@ -11,14 +11,13 @@ import {
   SidebarHeader,
   SidebarFooter,
 } from "@/components/ui/sidebar";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   LayoutDashboard,
   PenSquare,
   Calendar,
   Hash,
-  Users,
   BarChart3,
   Zap,
   LogOut,
@@ -27,7 +26,7 @@ import {
   ChevronRight,
   Settings,
 } from "lucide-react";
-import { useAuth } from "@/hooks/use-auth";
+import { useCodeAuth } from "@/hooks/use-code-auth";
 
 const menuItems = [
   {
@@ -96,17 +95,12 @@ const itemVariants = {
 };
 
 export function AppSidebar() {
-  const [location] = useLocation();
-  const { user } = useAuth();
+  const [location, setLocation] = useLocation();
+  const { logout } = useCodeAuth();
 
-  const getInitials = () => {
-    if (user?.firstName && user?.lastName) {
-      return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
-    }
-    if (user?.email) {
-      return user.email[0].toUpperCase();
-    }
-    return "U";
+  const handleLogout = async () => {
+    await logout();
+    setLocation("/access");
   };
 
   return (
@@ -183,25 +177,28 @@ export function AppSidebar() {
         >
           <div className="flex items-center gap-3 mb-3">
             <Avatar className="h-10 w-10 ring-2 ring-background">
-              <AvatarImage src={user?.profileImageUrl || undefined} alt={user?.firstName || "User"} />
               <AvatarFallback className="bg-gradient-to-br from-primary to-amber-500 text-white font-medium">
-                {getInitials()}
+                LN
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate" data-testid="text-user-name">
-                {user?.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : "Admin"}
+                Admin
               </p>
-              <p className="text-xs text-muted-foreground truncate" data-testid="text-user-email">
-                {user?.email || ""}
+              <p className="text-xs text-muted-foreground truncate" data-testid="text-user-role">
+                Marketing Manager
               </p>
             </div>
           </div>
-          <Button variant="ghost" size="sm" className="w-full justify-start gap-2" asChild data-testid="button-logout">
-            <a href="/api/logout">
-              <LogOut className="h-4 w-4" />
-              Sign out
-            </a>
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="w-full justify-start gap-2" 
+            onClick={handleLogout}
+            data-testid="button-logout"
+          >
+            <LogOut className="h-4 w-4" />
+            Sign out
           </Button>
         </motion.div>
       </SidebarFooter>
