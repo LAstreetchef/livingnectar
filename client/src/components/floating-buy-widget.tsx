@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, ShoppingCart } from "lucide-react";
+import { X, TreePalm } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import nectarJarImage from "@assets/Nectar-Jar-scaled_1769469949415.png";
 
@@ -12,12 +12,12 @@ export function FloatingBuyWidget() {
       <div className="fixed bottom-6 right-6 z-[9999]">
         <Button
           size="icon"
-          className="rounded-full shadow-lg"
+          className="rounded-full shadow-lg bg-accent text-accent-foreground border-accent-border"
           onClick={() => setIsVisible(true)}
           aria-label="Open buy widget"
           data-testid="button-show-buy-widget"
         >
-          <ShoppingCart className="h-5 w-5" />
+          <TreePalm className="h-5 w-5" />
         </Button>
       </div>
     );
@@ -46,17 +46,18 @@ export function FloatingBuyWidget() {
         href="https://livingnectar.com/shop"
         target="_blank"
         rel="noopener noreferrer"
-        className="flex flex-col items-center gap-2 rounded-2xl bg-card p-3 shadow-xl hover-elevate"
+        className="flex flex-col items-center gap-2 rounded-2xl bg-card border border-primary/20 p-3 shadow-xl hover-elevate"
         data-testid="link-buy-now"
       >
-        <div className="relative h-20 w-20 overflow-hidden rounded-xl">
+        <div className="relative h-20 w-20 overflow-hidden rounded-xl bg-primary/5">
           <img
             src={nectarJarImage}
             alt="Living Nectar Jar"
             className="h-full w-full object-contain"
           />
         </div>
-        <span className="whitespace-nowrap rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground shadow-md">
+        <span className="whitespace-nowrap rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-accent-foreground shadow-md flex items-center gap-1.5">
+          <TreePalm className="h-3.5 w-3.5" />
           Buy Now!
         </span>
       </a>
