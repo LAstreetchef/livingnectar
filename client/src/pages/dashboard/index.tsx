@@ -83,15 +83,6 @@ const itemVariants = {
   },
 };
 
-const cardHoverVariants = {
-  rest: { scale: 1, boxShadow: "0 1px 3px rgba(0,0,0,0.1)" },
-  hover: { 
-    scale: 1.02, 
-    boxShadow: "0 10px 40px rgba(0,0,0,0.12)",
-    transition: { duration: 0.3, ease: "easeOut" }
-  },
-};
-
 // Animated counter component
 function AnimatedCounter({ value, duration = 2000 }: { value: number; duration?: number }) {
   const [count, setCount] = useState(0);
@@ -418,7 +409,6 @@ export default function DashboardHome() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 * index }}
-            whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
           >
             <Card className="relative overflow-hidden border-0 shadow-lg" data-testid={`stat-card-${stat.title.toLowerCase().replace(" ", "-")}`}>
               <div className={`absolute inset-0 bg-gradient-to-br ${stat.gradient}`} />
@@ -434,13 +424,9 @@ export default function DashboardHome() {
                       )}
                     </p>
                   </div>
-                  <motion.div
-                    className={`h-12 w-12 rounded-xl ${stat.iconBg} flex items-center justify-center`}
-                    whileHover={{ rotate: [0, -10, 10, 0] }}
-                    transition={{ duration: 0.5 }}
-                  >
+                  <div className={`h-12 w-12 rounded-xl ${stat.iconBg} flex items-center justify-center`}>
                     <stat.icon className={`h-6 w-6 ${stat.iconColor}`} />
-                  </motion.div>
+                  </div>
                 </div>
                 <div className="flex items-center gap-1.5 mt-3">
                   {stat.change !== undefined ? (
@@ -475,7 +461,6 @@ export default function DashboardHome() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 * index }}
-              whileHover={{ y: -4 }}
             >
               <Link href={feature.href}>
                 <Card
@@ -567,7 +552,6 @@ export default function DashboardHome() {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.1 * index }}
-                whileHover={{ scale: 1.02 }}
                 onClick={() => setSelectedInsight(selectedInsight === index ? null : index)}
                 className={`w-full text-left p-3 rounded-xl cursor-pointer ${insight.bgColor} hover-elevate`}
                 data-testid={`button-insight-${index}`}
@@ -721,7 +705,6 @@ export default function DashboardHome() {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.05 * index }}
-                        whileHover={{ y: -4 }}
                         className="p-4 rounded-xl bg-muted/30 overflow-visible hover-elevate transition-all"
                         data-testid={`post-item-${post.id}`}
                       >

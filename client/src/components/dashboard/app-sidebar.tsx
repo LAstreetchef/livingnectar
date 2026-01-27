@@ -197,7 +197,7 @@ export function AppSidebar() {
               </p>
             </div>
           </div>
-          <Button variant="ghost" className="w-full justify-start gap-2 h-9" asChild data-testid="button-logout">
+          <Button variant="ghost" size="sm" className="w-full justify-start gap-2" asChild data-testid="button-logout">
             <a href="/api/logout">
               <LogOut className="h-4 w-4" />
               Sign out
