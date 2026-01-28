@@ -2,13 +2,14 @@ import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
 import { useCodeAuth } from "@/hooks/use-code-auth";
-import { tasks, weekInfo, type Task } from "@/lib/progressTasks";
+import { tasks as presetTasks, weekInfo, type Task } from "@/lib/progressTasks";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
+import { Label } from "@/components/ui/label";
 import { 
   ChevronDown, 
   ChevronUp, 
@@ -27,6 +28,8 @@ import {
   DollarSign,
   PartyPopper,
   Flag,
+  Plus,
+  Trash2,
   type LucideIcon
 } from "lucide-react";
 import {
@@ -36,10 +39,36 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
 const STORAGE_KEY = 'living-nectar-progress';
+const CUSTOM_TASKS_KEY = 'living-nectar-custom-tasks';
 
 type FilterType = 'all' | 'week1' | 'week2' | 'week3' | 'critical' | 'you' | 'client' | 'completed' | 'pending';
+
+interface NewTaskForm {
+  title: string;
+  week: 1 | 2 | 3;
+  priority: 'critical' | 'high' | 'medium';
+  owner: 'you' | 'client' | 'both';
+  category: string;
+}
+
+const defaultNewTask: NewTaskForm = {
+  title: '',
+  week: 1,
+  priority: 'medium',
+  owner: 'you',
+  category: 'Custom',
+};
 
 export default function ProgressPage() {
   const { isAuthenticated, isLoading } = useCodeAuth();
@@ -49,6 +78,11 @@ export default function ProgressPage() {
   const [filter, setFilter] = useState<FilterType>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [showConfetti, setShowConfetti] = useState(false);
+  const [customTasks, setCustomTasks] = useState<Task[]>([]);
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [newTask, setNewTask] = useState<NewTaskForm>(defaultNewTask);
+
+  const allTasks = useMemo(() => [...presetTasks, ...customTasks], [customTasks]);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -66,15 +100,55 @@ export default function ProgressPage() {
         console.error('Failed to parse saved progress');
       }
     }
+    
+    const savedCustom = localStorage.getItem(CUSTOM_TASKS_KEY);
+    if (savedCustom) {
+      try {
+        setCustomTasks(JSON.parse(savedCustom));
+      } catch (e) {
+        console.error('Failed to parse custom tasks');
+      }
+    }
   }, []);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(completedTasks)));
-    if (completedTasks.size === tasks.length && tasks.length > 0) {
+    if (completedTasks.size === allTasks.length && allTasks.length > 0) {
       setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 5000);
     }
-  }, [completedTasks]);
+  }, [completedTasks, allTasks.length]);
+  
+  useEffect(() => {
+    localStorage.setItem(CUSTOM_TASKS_KEY, JSON.stringify(customTasks));
+  }, [customTasks]);
+
+  const handleAddTask = () => {
+    if (!newTask.title.trim()) return;
+    
+    const task: Task = {
+      id: `custom-${Date.now()}`,
+      title: newTask.title.trim(),
+      week: newTask.week,
+      priority: newTask.priority,
+      owner: newTask.owner,
+      category: newTask.category || 'Custom',
+    };
+    
+    setCustomTasks(prev => [...prev, task]);
+    setNewTask(defaultNewTask);
+    setIsAddDialogOpen(false);
+  };
+
+  const handleDeleteTask = (taskId: string) => {
+    if (!taskId.startsWith('custom-')) return;
+    setCustomTasks(prev => prev.filter(t => t.id !== taskId));
+    setCompletedTasks(prev => {
+      const next = new Set(prev);
+      next.delete(taskId);
+      return next;
+    });
+  };
 
   const toggleTask = (taskId: string) => {
     setCompletedTasks(prev => {
@@ -101,10 +175,10 @@ export default function ProgressPage() {
   };
 
   const markWeekComplete = (week: number) => {
-    const weekTasks = tasks.filter(t => t.week === week);
+    const weekTasksToComplete = allTasks.filter((t: Task) => t.week === week);
     setCompletedTasks(prev => {
       const next = new Set(prev);
-      weekTasks.forEach(t => next.add(t.id));
+      weekTasksToComplete.forEach((t: Task) => next.add(t.id));
       return next;
     });
   };
@@ -116,7 +190,7 @@ export default function ProgressPage() {
   };
 
   const filteredTasks = useMemo(() => {
-    return tasks.filter(task => {
+    return allTasks.filter((task: Task) => {
       if (searchQuery) {
         const query = searchQuery.toLowerCase();
         if (!task.title.toLowerCase().includes(query) && 
@@ -137,21 +211,21 @@ export default function ProgressPage() {
         default: return true;
       }
     });
-  }, [filter, searchQuery, completedTasks]);
+  }, [filter, searchQuery, completedTasks, allTasks]);
 
   const stats = useMemo(() => {
-    const total = tasks.length;
+    const total = allTasks.length;
     const completed = completedTasks.size;
     const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
     
     const byWeek = [1, 2, 3].map(week => {
-      const weekTasks = tasks.filter(t => t.week === week);
-      const weekCompleted = weekTasks.filter(t => completedTasks.has(t.id)).length;
-      return { week, total: weekTasks.length, completed: weekCompleted };
+      const weekTasksList = allTasks.filter((t: Task) => t.week === week);
+      const weekCompleted = weekTasksList.filter((t: Task) => completedTasks.has(t.id)).length;
+      return { week, total: weekTasksList.length, completed: weekCompleted };
     });
 
     return { total, completed, percentage, byWeek };
-  }, [completedTasks]);
+  }, [completedTasks, allTasks]);
 
   const getPriorityBadge = (priority: Task['priority']) => {
     switch (priority) {
@@ -237,6 +311,107 @@ export default function ProgressPage() {
             </div>
             
             <div className="flex items-center gap-2">
+              <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button 
+                    size="sm"
+                    data-testid="button-add-task"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Task
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add New Task</DialogTitle>
+                    <DialogDescription>
+                      Create a custom task to track in your project timeline.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="task-title">Task Title</Label>
+                      <Input
+                        id="task-title"
+                        placeholder="Enter task description..."
+                        value={newTask.title}
+                        onChange={(e) => setNewTask(prev => ({ ...prev, title: e.target.value }))}
+                        data-testid="input-task-title"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Week</Label>
+                        <Select 
+                          value={String(newTask.week)} 
+                          onValueChange={(v) => setNewTask(prev => ({ ...prev, week: parseInt(v) as 1 | 2 | 3 }))}
+                        >
+                          <SelectTrigger data-testid="select-task-week">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="1" data-testid="option-week-1">Week 1</SelectItem>
+                            <SelectItem value="2" data-testid="option-week-2">Week 2</SelectItem>
+                            <SelectItem value="3" data-testid="option-week-3">Week 3</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Priority</Label>
+                        <Select 
+                          value={newTask.priority} 
+                          onValueChange={(v) => setNewTask(prev => ({ ...prev, priority: v as 'critical' | 'high' | 'medium' }))}
+                        >
+                          <SelectTrigger data-testid="select-task-priority">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="critical" data-testid="option-priority-critical">Critical</SelectItem>
+                            <SelectItem value="high" data-testid="option-priority-high">High</SelectItem>
+                            <SelectItem value="medium" data-testid="option-priority-medium">Medium</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Owner</Label>
+                        <Select 
+                          value={newTask.owner} 
+                          onValueChange={(v) => setNewTask(prev => ({ ...prev, owner: v as 'you' | 'client' | 'both' }))}
+                        >
+                          <SelectTrigger data-testid="select-task-owner">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="you" data-testid="option-owner-you">You</SelectItem>
+                            <SelectItem value="client" data-testid="option-owner-client">Client</SelectItem>
+                            <SelectItem value="both" data-testid="option-owner-both">Both</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="task-category">Category</Label>
+                        <Input
+                          id="task-category"
+                          placeholder="e.g., Design, Content..."
+                          value={newTask.category}
+                          onChange={(e) => setNewTask(prev => ({ ...prev, category: e.target.value }))}
+                          data-testid="input-task-category"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setIsAddDialogOpen(false)} data-testid="button-cancel-task">
+                      Cancel
+                    </Button>
+                    <Button onClick={handleAddTask} disabled={!newTask.title.trim()} data-testid="button-save-task">
+                      Add Task
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
               <Button 
                 variant="outline" 
                 size="sm"
@@ -463,6 +638,16 @@ export default function ProgressPage() {
                                   </Badge>
                                   {getPriorityBadge(task.priority)}
                                   {getOwnerBadge(task.owner)}
+                                  {task.id.startsWith('custom-') && (
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={() => handleDeleteTask(task.id)}
+                                      data-testid={`button-delete-task-${task.id}`}
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                    </Button>
+                                  )}
                                 </div>
                               </motion.div>
                             );
