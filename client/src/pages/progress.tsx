@@ -357,7 +357,10 @@ export default function ProgressPage() {
 
   const getTasksForDate = (date: Date | null) => {
     if (!date) return [];
-    const dateStr = date.toISOString().split('T')[0];
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const dateStr = `${year}-${month}-${day}`;
     return filteredTasks.filter(t => t.date === dateStr);
   };
 
@@ -1066,12 +1069,8 @@ export default function ProgressPage() {
                                     className={`text-[10px] px-1 py-0.5 rounded truncate cursor-pointer border-l-2 ${colors.border} ${
                                       taskCompleted 
                                         ? 'bg-green-900/50 text-green-400 line-through' 
-                                        : task.owner === 'client'
-                                          ? 'bg-purple-900/50 text-purple-300'
-                                          : task.owner === 'both'
-                                            ? 'bg-cyan-900/50 text-cyan-300'
-                                            : 'bg-blue-900/50 text-blue-300'
-                                    }`}
+                                        : colors.bg
+                                    } ${taskCompleted ? '' : 'text-gray-100 dark:text-gray-100'}`}
                                     title={task.title}
                                     data-testid={`calendar-event-${task.id}`}
                                   >
