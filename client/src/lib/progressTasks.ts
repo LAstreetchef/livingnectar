@@ -27,7 +27,7 @@ export const tasks: Task[] = [
   { id: '1-15', title: 'Design email templates', week: 1, priority: 'medium', owner: 'you', category: 'Email' },
 
   // Week 2: Build & Configure
-  { id: '2-3', title: 'Write first 2 weeks of captions', week: 2, priority: 'critical', owner: 'you', category: 'Content' },
+  { id: '2-3', title: 'Write first 2 weeks of captions', week: 2, priority: 'critical', owner: 'client', category: 'Content' },
   { id: '2-4', title: 'Schedule launch week posts', week: 2, priority: 'critical', owner: 'you', category: 'Social' },
   { id: '2-5', title: 'Set up automated posting', week: 2, priority: 'high', owner: 'you', category: 'Automation' },
   { id: '2-6', title: 'Configure auto-responses for DMs', week: 2, priority: 'medium', owner: 'you', category: 'Automation' },
