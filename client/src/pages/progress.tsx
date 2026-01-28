@@ -32,6 +32,8 @@ import {
   Trash2,
   List,
   LayoutGrid,
+  FileText,
+  Check,
   type LucideIcon
 } from "lucide-react";
 import {
@@ -54,6 +56,7 @@ import {
 const STORAGE_KEY = 'living-nectar-progress';
 const CUSTOM_TASKS_KEY = 'living-nectar-custom-tasks';
 const SOCIAL_CREDENTIALS_KEY = 'living-nectar-social-credentials';
+const AGREEMENT_KEY = 'living-nectar-campaign-agreement';
 
 type FilterType = 'all' | 'week1' | 'week2' | 'week3' | 'critical' | 'you' | 'client' | 'completed' | 'pending';
 
@@ -72,6 +75,18 @@ interface SocialCredentials {
   twitter: string;
   linkedin: string;
 }
+
+interface CampaignAgreement {
+  agreed: boolean;
+  signature: string;
+  agreedAt: string | null;
+}
+
+const defaultAgreement: CampaignAgreement = {
+  agreed: false,
+  signature: '',
+  agreedAt: null,
+};
 
 const defaultNewTask: NewTaskForm = {
   title: '',
@@ -103,6 +118,9 @@ export default function ProgressPage() {
   const [isCredentialsDialogOpen, setIsCredentialsDialogOpen] = useState(false);
   const [socialCredentials, setSocialCredentials] = useState<SocialCredentials>(defaultCredentials);
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
+  const [isAgreementDialogOpen, setIsAgreementDialogOpen] = useState(false);
+  const [campaignAgreement, setCampaignAgreement] = useState<CampaignAgreement>(defaultAgreement);
+  const [pendingSignature, setPendingSignature] = useState('');
 
   const allTasks = useMemo(() => [...presetTasks, ...customTasks], [customTasks]);
 
@@ -138,6 +156,17 @@ export default function ProgressPage() {
         setSocialCredentials(JSON.parse(savedCredentials));
       } catch (e) {
         console.error('Failed to parse social credentials');
+      }
+    }
+    
+    const savedAgreement = localStorage.getItem(AGREEMENT_KEY);
+    if (savedAgreement) {
+      try {
+        const parsed = JSON.parse(savedAgreement);
+        setCampaignAgreement(parsed);
+        setPendingSignature(parsed.signature || '');
+      } catch (e) {
+        console.error('Failed to parse campaign agreement');
       }
     }
   }, []);
@@ -184,6 +213,19 @@ export default function ProgressPage() {
   const handleSaveCredentials = () => {
     localStorage.setItem(SOCIAL_CREDENTIALS_KEY, JSON.stringify(socialCredentials));
     setIsCredentialsDialogOpen(false);
+  };
+
+  const handleSignAgreement = () => {
+    if (!pendingSignature.trim()) return;
+    
+    const agreement: CampaignAgreement = {
+      agreed: true,
+      signature: pendingSignature.trim(),
+      agreedAt: new Date().toISOString(),
+    };
+    setCampaignAgreement(agreement);
+    localStorage.setItem(AGREEMENT_KEY, JSON.stringify(agreement));
+    setIsAgreementDialogOpen(false);
   };
 
   const handleTaskClick = (taskId: string) => {
@@ -541,6 +583,166 @@ export default function ProgressPage() {
                   <Button onClick={handleSaveCredentials} data-testid="button-save-credentials">
                     Save Accounts
                   </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+            
+            <Dialog open={isAgreementDialogOpen} onOpenChange={setIsAgreementDialogOpen}>
+              <DialogTrigger asChild>
+                <Button 
+                  variant={campaignAgreement.agreed ? "default" : "outline"}
+                  data-testid="button-view-agreement"
+                >
+                  <FileText className="w-4 h-4 mr-2" />
+                  {campaignAgreement.agreed ? 'Agreement Signed' : 'View Agreement'}
+                  {campaignAgreement.agreed && <Check className="w-4 h-4 ml-2" />}
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle className="text-xl">Living Nectar | 6-Month Growth Campaign</DialogTitle>
+                  <DialogDescription>
+                    Build - Launch - Scale - Dominate
+                  </DialogDescription>
+                </DialogHeader>
+                
+                <div className="space-y-6 py-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <Card className="p-4 bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Rocket className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                        <h4 className="font-semibold text-blue-900 dark:text-blue-100">Months 1-2</h4>
+                      </div>
+                      <p className="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2">Foundation & Launch</p>
+                      <ul className="text-xs text-blue-700 dark:text-blue-300 space-y-1">
+                        <li className="flex items-center gap-1"><Check className="w-3 h-3" /> Shopify + subscriptions</li>
+                        <li className="flex items-center gap-1"><Check className="w-3 h-3" /> Email automation</li>
+                        <li className="flex items-center gap-1"><Check className="w-3 h-3" /> Google Ads launch</li>
+                        <li className="flex items-center gap-1"><Check className="w-3 h-3" /> AI agents deployed</li>
+                      </ul>
+                    </Card>
+                    
+                    <Card className="p-4 bg-amber-50 dark:bg-amber-950 border-amber-200 dark:border-amber-800">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Target className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                        <h4 className="font-semibold text-amber-900 dark:text-amber-100">Months 3-4</h4>
+                      </div>
+                      <p className="text-sm font-medium text-amber-800 dark:text-amber-200 mb-2">Scale & Optimize</p>
+                      <ul className="text-xs text-amber-700 dark:text-amber-300 space-y-1">
+                        <li className="flex items-center gap-1"><Check className="w-3 h-3" /> Meta ads expansion</li>
+                        <li className="flex items-center gap-1"><Check className="w-3 h-3" /> Geo-market expansion</li>
+                        <li className="flex items-center gap-1"><Check className="w-3 h-3" /> A/B testing at scale</li>
+                        <li className="flex items-center gap-1"><Check className="w-3 h-3" /> Backlink acceleration</li>
+                      </ul>
+                    </Card>
+                    
+                    <Card className="p-4 bg-green-50 dark:bg-green-950 border-green-200 dark:border-green-800">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Flag className="w-5 h-5 text-green-600 dark:text-green-400" />
+                        <h4 className="font-semibold text-green-900 dark:text-green-100">Months 5-6</h4>
+                      </div>
+                      <p className="text-sm font-medium text-green-800 dark:text-green-200 mb-2">Expand & Refine</p>
+                      <ul className="text-xs text-green-700 dark:text-green-300 space-y-1">
+                        <li className="flex items-center gap-1"><Check className="w-3 h-3" /> YouTube campaigns</li>
+                        <li className="flex items-center gap-1"><Check className="w-3 h-3" /> Advanced segmentation</li>
+                        <li className="flex items-center gap-1"><Check className="w-3 h-3" /> Influencer partnerships</li>
+                        <li className="flex items-center gap-1"><Check className="w-3 h-3" /> ROI maximization</li>
+                      </ul>
+                    </Card>
+                  </div>
+                  
+                  <Card className="p-4">
+                    <h4 className="font-semibold mb-4 text-center">Investment Breakdown</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-2">
+                        <h5 className="font-medium text-sm text-muted-foreground">Service Fees</h5>
+                        <div className="space-y-1 text-sm">
+                          <p>Initial Setup & Build (30 days): <span className="font-semibold">$8,000</span></p>
+                          <p>Monthly Management (6 months):</p>
+                          <p className="pl-4">$4,200/mo x 6 = <span className="font-semibold">$25,200</span></p>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <h5 className="font-medium text-sm text-muted-foreground">Recommended Ad Budget</h5>
+                        <div className="space-y-1 text-sm">
+                          <p>Month 1-2: $3K-5K/mo</p>
+                          <p>Month 3-4: $8K-12K/mo</p>
+                          <p>Month 5-6: $10K-15K/mo</p>
+                          <p>Total Ad Spend: <span className="font-semibold">$48K-72K</span></p>
+                          <p className="text-xs text-muted-foreground">(Paid to platforms)</p>
+                        </div>
+                      </div>
+                    </div>
+                  </Card>
+                  
+                  <div className="text-center text-sm text-muted-foreground">
+                    <p>100% Asset Ownership | No Lock-In | Flexible Scaling</p>
+                  </div>
+                  
+                  {campaignAgreement.agreed ? (
+                    <Card className="p-4 bg-green-50 dark:bg-green-950 border-green-200 dark:border-green-800">
+                      <div className="flex items-center gap-2 text-green-700 dark:text-green-300">
+                        <CheckCircle2 className="w-5 h-5" />
+                        <span className="font-medium">Agreement Signed</span>
+                      </div>
+                      <p className="text-sm mt-2">
+                        Signature: <span className="font-semibold italic">{campaignAgreement.signature}</span>
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Signed on: {campaignAgreement.agreedAt ? new Date(campaignAgreement.agreedAt).toLocaleDateString('en-US', { 
+                          year: 'numeric', 
+                          month: 'long', 
+                          day: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        }) : 'N/A'}
+                      </p>
+                    </Card>
+                  ) : (
+                    <Card className="p-4 border-2 border-dashed">
+                      <h4 className="font-semibold mb-4">Sign Agreement</h4>
+                      <div className="space-y-4">
+                        <div className="flex items-start gap-3">
+                          <Checkbox 
+                            id="agree-terms" 
+                            checked={pendingSignature.length > 0}
+                            disabled
+                            data-testid="checkbox-agree-terms"
+                          />
+                          <Label htmlFor="agree-terms" className="text-sm leading-relaxed">
+                            I agree to the terms of the 6-Month Growth Campaign as outlined above. I understand the investment breakdown and am ready to proceed with the campaign.
+                          </Label>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="signature">Type your full name as signature</Label>
+                          <Input
+                            id="signature"
+                            placeholder="Your full name..."
+                            value={pendingSignature}
+                            onChange={(e) => setPendingSignature(e.target.value)}
+                            className="font-serif italic text-lg"
+                            data-testid="input-signature"
+                          />
+                        </div>
+                      </div>
+                    </Card>
+                  )}
+                </div>
+                
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setIsAgreementDialogOpen(false)} data-testid="button-close-agreement">
+                    Close
+                  </Button>
+                  {!campaignAgreement.agreed && (
+                    <Button 
+                      onClick={handleSignAgreement} 
+                      disabled={!pendingSignature.trim()}
+                      data-testid="button-sign-agreement"
+                    >
+                      <Check className="w-4 h-4 mr-2" />
+                      Sign Agreement
+                    </Button>
+                  )}
                 </DialogFooter>
               </DialogContent>
             </Dialog>
