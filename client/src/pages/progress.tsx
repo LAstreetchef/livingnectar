@@ -52,6 +52,11 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
 
 const STORAGE_KEY = 'living-nectar-progress';
 const CUSTOM_TASKS_KEY = 'living-nectar-custom-tasks';
@@ -587,17 +592,68 @@ export default function ProgressPage() {
               </DialogContent>
             </Dialog>
             
-            <Dialog open={isAgreementDialogOpen} onOpenChange={setIsAgreementDialogOpen}>
-              <DialogTrigger asChild>
+            <HoverCard>
+              <HoverCardTrigger asChild>
                 <Button 
                   variant={campaignAgreement.agreed ? "default" : "outline"}
+                  onClick={() => setIsAgreementDialogOpen(true)}
                   data-testid="button-view-agreement"
                 >
                   <FileText className="w-4 h-4 mr-2" />
                   {campaignAgreement.agreed ? 'Agreement Signed' : 'View Agreement'}
                   {campaignAgreement.agreed && <Check className="w-4 h-4 ml-2" />}
                 </Button>
-              </DialogTrigger>
+              </HoverCardTrigger>
+              <HoverCardContent className="w-80" align="end" data-testid="popup-campaign-summary">
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Leaf className="w-5 h-5 text-green-600" />
+                    <h4 className="font-semibold">6-Month Growth Campaign</h4>
+                  </div>
+                  
+                  <div className="grid grid-cols-3 gap-2 text-xs">
+                    <div className="text-center p-2 rounded bg-blue-50 dark:bg-blue-950">
+                      <p className="font-semibold text-blue-700 dark:text-blue-300">M 1-2</p>
+                      <p className="text-blue-600 dark:text-blue-400">Build</p>
+                    </div>
+                    <div className="text-center p-2 rounded bg-amber-50 dark:bg-amber-950">
+                      <p className="font-semibold text-amber-700 dark:text-amber-300">M 3-4</p>
+                      <p className="text-amber-600 dark:text-amber-400">Scale</p>
+                    </div>
+                    <div className="text-center p-2 rounded bg-green-50 dark:bg-green-950">
+                      <p className="font-semibold text-green-700 dark:text-green-300">M 5-6</p>
+                      <p className="text-green-600 dark:text-green-400">Expand</p>
+                    </div>
+                  </div>
+                  
+                  <div className="border-t pt-2 space-y-1 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Setup Fee:</span>
+                      <span className="font-medium">$8,000</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Monthly:</span>
+                      <span className="font-medium">$4,200/mo</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Ad Budget:</span>
+                      <span className="font-medium">$48K-72K</span>
+                    </div>
+                  </div>
+                  
+                  {campaignAgreement.agreed && (
+                    <div className="flex items-center gap-1 text-xs text-green-600 dark:text-green-400 pt-1 border-t">
+                      <CheckCircle2 className="w-3 h-3" />
+                      <span>Signed by {campaignAgreement.signature}</span>
+                    </div>
+                  )}
+                  
+                  <p className="text-xs text-muted-foreground text-center">Click to view full details</p>
+                </div>
+              </HoverCardContent>
+            </HoverCard>
+            
+            <Dialog open={isAgreementDialogOpen} onOpenChange={setIsAgreementDialogOpen}>
               <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle className="text-xl">Living Nectar | 6-Month Growth Campaign</DialogTitle>
