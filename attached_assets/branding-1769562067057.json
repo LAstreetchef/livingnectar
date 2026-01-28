@@ -1,0 +1,107 @@
+{
+  "colorScheme": "light",
+  "fonts": [
+    {
+      "family": "Inter",
+      "count": 38
+    },
+    {
+      "family": "sans-serif",
+      "count": 38
+    },
+    {
+      "family": "Playfair Display",
+      "count": 30
+    },
+    {
+      "family": "Georgia",
+      "count": 30
+    },
+    {
+      "family": "serif",
+      "count": 30
+    }
+  ],
+  "colors": {
+    "primary": "#15281F",
+    "accent": "#276842",
+    "background": "#F5F7F3",
+    "textPrimary": "#276842",
+    "link": "#276842"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "Inter",
+      "heading": "Playfair Display"
+    },
+    "fontStacks": {
+      "body": [
+        "Inter",
+        "sans-serif"
+      ],
+      "heading": [
+        "Playfair Display",
+        "Georgia",
+        "serif"
+      ],
+      "paragraph": [
+        "Inter",
+        "sans-serif"
+      ]
+    },
+    "fontSizes": {
+      "h1": "72px",
+      "h2": "48px",
+      "body": "20px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 4,
+    "borderRadius": "4px"
+  },
+  "components": {
+    "input": {
+      "background": "#F6F8F4",
+      "textColor": "#FFFFFF",
+      "borderColor": "#F7F9F5",
+      "borderRadius": "6px",
+      "borderRadiusCorners": {
+        "topLeft": "6px",
+        "topRight": "6px",
+        "bottomRight": "6px",
+        "bottomLeft": "6px"
+      },
+      "shadow": "none"
+    }
+  },
+  "images": {
+    "logo": "File saved at: attached_assets/logo.svg",
+    "favicon": "https://reallivingnectar.replit.app/favicon.png",
+    "ogImage": null
+  },
+  "__framework_hints": [],
+  "__llm_logo_reasoning": {
+    "selectedIndex": 0,
+    "reasoning": "Logo rejected: Red flags detected (small square icon). Heuristic fallback: Good indicators: in header, no link (brand logos usually link to homepage, penalty), header location, visible, highest logo on page, small square icon (likely UI icon, heavy penalty), SVG format. Score: 48 (ahead by 48 points)",
+    "confidence": 0.65,
+    "rejected": true
+  },
+  "__llm_button_reasoning": {
+    "primary": {
+      "index": -1,
+      "text": "N/A",
+      "reasoning": "LLM failed"
+    },
+    "secondary": {
+      "index": -1,
+      "text": "N/A",
+      "reasoning": "LLM failed"
+    },
+    "confidence": 0
+  },
+  "confidence": {
+    "buttons": 0,
+    "colors": 0,
+    "overall": 0
+  }
+}
