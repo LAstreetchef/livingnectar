@@ -44,11 +44,11 @@ export const tasks: Task[] = [
 
   // Week 3: Launch & Activate
   { id: '3-1', title: 'Final review of all scheduled content', week: 3, priority: 'critical', owner: 'both', category: 'Review', iconType: 'search' },
-  { id: '3-2', title: 'Publish launch announcement', week: 3, priority: 'critical', owner: 'you', category: 'Launch', iconType: 'rocket' },
-  { id: '3-3', title: 'Send launch email to subscribers', week: 3, priority: 'critical', owner: 'you', category: 'Email', iconType: 'mail' },
+  { id: '3-2', title: 'Publish launch announcement', week: 3, priority: 'critical', owner: 'both', category: 'Launch', iconType: 'rocket' },
+  { id: '3-3', title: 'Send launch email to subscribers', week: 3, priority: 'critical', owner: 'both', category: 'Email', iconType: 'mail' },
   { id: '3-4', title: 'Go live with paid ads', week: 3, priority: 'critical', owner: 'you', category: 'Ads', iconType: 'dollar' },
-  { id: '3-5', title: 'Activate influencer partnerships', week: 3, priority: 'high', owner: 'you', category: 'Partnerships' },
-  { id: '3-6', title: 'Monitor and respond to engagement', week: 3, priority: 'critical', owner: 'you', category: 'Community' },
+  { id: '3-5', title: 'Activate influencer partnerships', week: 3, priority: 'high', owner: 'both', category: 'Partnerships' },
+  { id: '3-6', title: 'Monitor and respond to engagement', week: 3, priority: 'critical', owner: 'both', category: 'Community' },
   { id: '3-7', title: 'Track day 1 analytics', week: 3, priority: 'high', owner: 'you', category: 'Analytics' },
   { id: '3-8', title: 'Optimize ads based on performance', week: 3, priority: 'high', owner: 'you', category: 'Ads' },
   { id: '3-9', title: 'Post user-generated content', week: 3, priority: 'medium', owner: 'you', category: 'Content' },
