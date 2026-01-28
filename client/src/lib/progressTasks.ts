@@ -12,7 +12,7 @@ export const tasks: Task[] = [
   // Week 1: Setup & Discovery
   { id: '1-1', title: 'Finalize brand guidelines and assets', week: 1, priority: 'critical', owner: 'client', category: 'Branding' },
   { id: '1-2', title: 'Collect product photography', week: 1, priority: 'critical', owner: 'client', category: 'Content' },
-  { id: '1-3', title: 'Set up social media accounts (Instagram, Facebook, TikTok)', week: 1, priority: 'critical', owner: 'you', category: 'Social' },
+  { id: '1-3', title: 'Set up social media accounts (Instagram, Facebook, TikTok)', week: 1, priority: 'critical', owner: 'client', category: 'Social' },
   { id: '1-4', title: 'Configure Meta Business Suite', week: 1, priority: 'high', owner: 'you', category: 'Social' },
   { id: '1-5', title: 'Set up Google Analytics', week: 1, priority: 'high', owner: 'you', category: 'Analytics' },
   { id: '1-6', title: 'Install Facebook Pixel', week: 1, priority: 'high', owner: 'you', category: 'Analytics' },

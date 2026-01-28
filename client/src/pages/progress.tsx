@@ -51,6 +51,7 @@ import {
 
 const STORAGE_KEY = 'living-nectar-progress';
 const CUSTOM_TASKS_KEY = 'living-nectar-custom-tasks';
+const SOCIAL_CREDENTIALS_KEY = 'living-nectar-social-credentials';
 
 type FilterType = 'all' | 'week1' | 'week2' | 'week3' | 'critical' | 'you' | 'client' | 'completed' | 'pending';
 
@@ -62,12 +63,28 @@ interface NewTaskForm {
   category: string;
 }
 
+interface SocialCredentials {
+  instagram: string;
+  facebook: string;
+  tiktok: string;
+  twitter: string;
+  linkedin: string;
+}
+
 const defaultNewTask: NewTaskForm = {
   title: '',
   week: 1,
   priority: 'medium',
   owner: 'you',
   category: 'Custom',
+};
+
+const defaultCredentials: SocialCredentials = {
+  instagram: '',
+  facebook: '',
+  tiktok: '',
+  twitter: '',
+  linkedin: '',
 };
 
 export default function ProgressPage() {
@@ -81,6 +98,8 @@ export default function ProgressPage() {
   const [customTasks, setCustomTasks] = useState<Task[]>([]);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [newTask, setNewTask] = useState<NewTaskForm>(defaultNewTask);
+  const [isCredentialsDialogOpen, setIsCredentialsDialogOpen] = useState(false);
+  const [socialCredentials, setSocialCredentials] = useState<SocialCredentials>(defaultCredentials);
 
   const allTasks = useMemo(() => [...presetTasks, ...customTasks], [customTasks]);
 
@@ -107,6 +126,15 @@ export default function ProgressPage() {
         setCustomTasks(JSON.parse(savedCustom));
       } catch (e) {
         console.error('Failed to parse custom tasks');
+      }
+    }
+    
+    const savedCredentials = localStorage.getItem(SOCIAL_CREDENTIALS_KEY);
+    if (savedCredentials) {
+      try {
+        setSocialCredentials(JSON.parse(savedCredentials));
+      } catch (e) {
+        console.error('Failed to parse social credentials');
       }
     }
   }, []);
@@ -148,6 +176,17 @@ export default function ProgressPage() {
       next.delete(taskId);
       return next;
     });
+  };
+
+  const handleSaveCredentials = () => {
+    localStorage.setItem(SOCIAL_CREDENTIALS_KEY, JSON.stringify(socialCredentials));
+    setIsCredentialsDialogOpen(false);
+  };
+
+  const handleTaskClick = (taskId: string) => {
+    if (taskId === '1-3') {
+      setIsCredentialsDialogOpen(true);
+    }
   };
 
   const toggleTask = (taskId: string) => {
@@ -422,6 +461,86 @@ export default function ProgressPage() {
                 Reset
               </Button>
             </div>
+            
+            <Dialog open={isCredentialsDialogOpen} onOpenChange={setIsCredentialsDialogOpen}>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Social Media Accounts</DialogTitle>
+                  <DialogDescription>
+                    Enter your social media account usernames or handles. These will be saved for the project.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="instagram-handle">Instagram</Label>
+                    <div className="flex items-center gap-2">
+                      <span className="text-muted-foreground">@</span>
+                      <Input
+                        id="instagram-handle"
+                        placeholder="your_instagram_handle"
+                        value={socialCredentials.instagram}
+                        onChange={(e) => setSocialCredentials(prev => ({ ...prev, instagram: e.target.value }))}
+                        data-testid="input-instagram"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="facebook-handle">Facebook Page</Label>
+                    <Input
+                      id="facebook-handle"
+                      placeholder="Your Facebook Page Name"
+                      value={socialCredentials.facebook}
+                      onChange={(e) => setSocialCredentials(prev => ({ ...prev, facebook: e.target.value }))}
+                      data-testid="input-facebook"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="tiktok-handle">TikTok</Label>
+                    <div className="flex items-center gap-2">
+                      <span className="text-muted-foreground">@</span>
+                      <Input
+                        id="tiktok-handle"
+                        placeholder="your_tiktok_handle"
+                        value={socialCredentials.tiktok}
+                        onChange={(e) => setSocialCredentials(prev => ({ ...prev, tiktok: e.target.value }))}
+                        data-testid="input-tiktok"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="twitter-handle">Twitter / X</Label>
+                    <div className="flex items-center gap-2">
+                      <span className="text-muted-foreground">@</span>
+                      <Input
+                        id="twitter-handle"
+                        placeholder="your_twitter_handle"
+                        value={socialCredentials.twitter}
+                        onChange={(e) => setSocialCredentials(prev => ({ ...prev, twitter: e.target.value }))}
+                        data-testid="input-twitter"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="linkedin-handle">LinkedIn</Label>
+                    <Input
+                      id="linkedin-handle"
+                      placeholder="Your LinkedIn Company Page"
+                      value={socialCredentials.linkedin}
+                      onChange={(e) => setSocialCredentials(prev => ({ ...prev, linkedin: e.target.value }))}
+                      data-testid="input-linkedin"
+                    />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setIsCredentialsDialogOpen(false)} data-testid="button-cancel-credentials">
+                    Cancel
+                  </Button>
+                  <Button onClick={handleSaveCredentials} data-testid="button-save-credentials">
+                    Save Accounts
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
       </header>
@@ -624,12 +743,22 @@ export default function ProgressPage() {
                                       {task.iconType === 'flag' && <Flag className="w-4 h-4" />}
                                     </span>
                                   )}
-                                  <span 
-                                    className={`text-sm ${isCompleted ? 'line-through text-muted-foreground' : ''}`}
-                                    data-testid={`text-task-${task.id}`}
-                                  >
-                                    {task.title}
-                                  </span>
+                                  {task.id === '1-3' ? (
+                                    <button 
+                                      onClick={() => handleTaskClick(task.id)}
+                                      className={`text-sm text-left underline decoration-dotted underline-offset-2 ${isCompleted ? 'line-through text-muted-foreground' : 'text-foreground'}`}
+                                      data-testid="button-open-social-accounts"
+                                    >
+                                      {task.title}
+                                    </button>
+                                  ) : (
+                                    <span 
+                                      className={`text-sm ${isCompleted ? 'line-through text-muted-foreground' : ''}`}
+                                      data-testid={`text-task-${task.id}`}
+                                    >
+                                      {task.title}
+                                    </span>
+                                  )}
                                 </div>
                                 
                                 <div className="flex items-center gap-2 flex-shrink-0">
