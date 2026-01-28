@@ -408,7 +408,7 @@ export default function ProgressPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 flex items-center justify-center">
+      <div className="min-h-screen bg-white dark:bg-gray-900 flex items-center justify-center">
         <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
       </div>
     );
@@ -419,7 +419,7 @@ export default function ProgressPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50">
+    <div className="min-h-screen bg-white dark:bg-gray-900">
       {showConfetti && (
         <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden">
           {[...Array(50)].map((_, i) => (
@@ -446,7 +446,7 @@ export default function ProgressPage() {
         </div>
       )}
 
-      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-amber-200">
+      <header className="sticky top-0 z-40 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-6xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3">
@@ -1212,14 +1212,14 @@ export default function ProgressPage() {
                                   {task.id === '1-3' ? (
                                     <button 
                                       onClick={() => handleTaskClick(task.id)}
-                                      className={`text-sm text-left underline decoration-dotted underline-offset-2 ${isCompleted ? 'line-through text-muted-foreground' : 'text-gray-900 dark:text-gray-100'}`}
+                                      className={`text-sm font-medium text-left underline decoration-dotted underline-offset-2 ${isCompleted ? 'line-through text-gray-400' : 'text-black dark:text-white'}`}
                                       data-testid="button-open-social-accounts"
                                     >
                                       {task.title}
                                     </button>
                                   ) : (
                                     <span 
-                                      className={`text-sm ${isCompleted ? 'line-through text-muted-foreground' : 'text-gray-900 dark:text-gray-100'}`}
+                                      className={`text-sm font-medium ${isCompleted ? 'line-through text-gray-400' : 'text-black dark:text-white'}`}
                                       data-testid={`text-task-${task.id}`}
                                     >
                                       {task.title}
