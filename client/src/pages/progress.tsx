@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
 import { useCodeAuth } from "@/hooks/use-code-auth";
-import { tasks as presetTasks, weekInfo, type Task } from "@/lib/progressTasks";
+import { tasks as presetTasks, weekInfo, categoryColors, type Task } from "@/lib/progressTasks";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,7 +12,9 @@ import { Progress } from "@/components/ui/progress";
 import { Label } from "@/components/ui/label";
 import { 
   ChevronDown, 
-  ChevronUp, 
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   Search, 
   Filter, 
   RotateCcw, 
@@ -126,6 +128,7 @@ export default function ProgressPage() {
   const [isAgreementDialogOpen, setIsAgreementDialogOpen] = useState(false);
   const [campaignAgreement, setCampaignAgreement] = useState<CampaignAgreement>(defaultAgreement);
   const [pendingSignature, setPendingSignature] = useState('');
+  const [calendarMonth, setCalendarMonth] = useState(new Date(2025, 1, 1)); // February 2025
 
   const allTasks = useMemo(() => [...presetTasks, ...customTasks], [customTasks]);
 
@@ -191,6 +194,12 @@ export default function ProgressPage() {
   const handleAddTask = () => {
     if (!newTask.title.trim()) return;
     
+    const weekStartDates: Record<1 | 2 | 3, string> = {
+      1: '2025-02-03',
+      2: '2025-02-10',
+      3: '2025-02-17',
+    };
+    
     const task: Task = {
       id: `custom-${Date.now()}`,
       title: newTask.title.trim(),
@@ -198,6 +207,7 @@ export default function ProgressPage() {
       priority: newTask.priority,
       owner: newTask.owner,
       category: newTask.category || 'Custom',
+      date: weekStartDates[newTask.week],
     };
     
     setCustomTasks(prev => [...prev, task]);
@@ -315,6 +325,61 @@ export default function ProgressPage() {
 
     return { total, completed, percentage, byWeek };
   }, [completedTasks, allTasks]);
+
+  // Calendar helpers
+  const calendarDays = useMemo(() => {
+    const year = calendarMonth.getFullYear();
+    const month = calendarMonth.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const startDayOfWeek = firstDay.getDay(); // 0 = Sunday
+    const daysInMonth = lastDay.getDate();
+    
+    const days: (Date | null)[] = [];
+    
+    // Add empty slots for days before the first of the month
+    for (let i = 0; i < startDayOfWeek; i++) {
+      days.push(null);
+    }
+    
+    // Add all days in the month
+    for (let d = 1; d <= daysInMonth; d++) {
+      days.push(new Date(year, month, d));
+    }
+    
+    // Pad to complete the last week
+    while (days.length % 7 !== 0) {
+      days.push(null);
+    }
+    
+    return days;
+  }, [calendarMonth]);
+
+  const getTasksForDate = (date: Date | null) => {
+    if (!date) return [];
+    const dateStr = date.toISOString().split('T')[0];
+    return filteredTasks.filter(t => t.date === dateStr);
+  };
+
+  const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 
+                      'July', 'August', 'September', 'October', 'November', 'December'];
+  const dayNames = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+  const goToPrevMonth = () => {
+    setCalendarMonth(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
+  };
+
+  const goToNextMonth = () => {
+    setCalendarMonth(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
+  };
+
+  const isToday = (date: Date | null) => {
+    if (!date) return false;
+    const today = new Date();
+    return date.getDate() === today.getDate() && 
+           date.getMonth() === today.getMonth() && 
+           date.getFullYear() === today.getFullYear();
+  };
 
   const getPriorityBadge = (priority: Task['priority']) => {
     switch (priority) {
@@ -918,105 +983,116 @@ export default function ProgressPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4" data-testid="calendar-view">
-              {[1, 2, 3].map((week) => {
-                const weekTasks = filteredTasks.filter(t => t.week === week);
-                const info = weekInfo[week as 1 | 2 | 3];
-                const weekCompleted = weekTasks.filter(t => completedTasks.has(t.id)).length;
-                const weekPercentage = weekTasks.length > 0 ? Math.round((weekCompleted / weekTasks.length) * 100) : 0;
-                
-                return (
-                  <Card key={week} className="overflow-hidden" data-testid={`calendar-week-${week}`}>
-                    <CardHeader 
-                      className={`pb-3 ${week === 3 ? 'bg-green-100 dark:bg-green-950' : 'bg-blue-100 dark:bg-blue-950'}`}
+            <Card className="overflow-hidden" data-testid="calendar-view">
+              <CardHeader className="pb-2 bg-gray-900 dark:bg-gray-950">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-2">
+                    <Button 
+                      variant="ghost" 
+                      size="icon"
+                      onClick={goToPrevMonth}
+                      className="text-white"
+                      data-testid="button-prev-month"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-3">
-                          <div 
-                            className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold"
-                            style={{ backgroundColor: week === 3 ? '#2E7D32' : '#1F4788' }}
-                          >
-                            {week}
-                          </div>
-                          <div>
-                            <CardTitle className="text-base">{info.name}</CardTitle>
-                            <p className="text-xs text-muted-foreground">{weekPercentage}% done</p>
-                          </div>
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="p-3 space-y-2 max-h-96 overflow-y-auto">
-                      {weekTasks.length === 0 ? (
-                        <p className="text-sm text-muted-foreground text-center py-4">No tasks</p>
-                      ) : (
-                        weekTasks.map((task) => {
-                          const isCompleted = completedTasks.has(task.id);
-                          return (
-                            <div
-                              key={task.id}
-                              className={`p-2 rounded-lg border transition-colors ${
-                                isCompleted 
-                                  ? 'bg-green-50 dark:bg-green-950 border-green-200 dark:border-green-800' 
-                                  : task.priority === 'critical'
-                                    ? 'bg-red-50 dark:bg-red-950 border-red-200 dark:border-red-800'
-                                    : task.priority === 'high'
-                                      ? 'bg-amber-50 dark:bg-amber-950 border-amber-200 dark:border-amber-800'
-                                      : 'bg-muted border-border'
-                              }`}
-                              data-testid={`calendar-task-${task.id}`}
-                            >
-                              <div className="flex items-start gap-2">
-                                <Checkbox
-                                  checked={isCompleted}
-                                  onCheckedChange={() => toggleTask(task.id)}
-                                  className="mt-0.5"
-                                  data-testid={`calendar-checkbox-${task.id}`}
-                                />
-                                <div className="flex-1 min-w-0">
-                                  {task.id === '1-3' ? (
-                                    <button
-                                      onClick={() => handleTaskClick(task.id)}
-                                      className={`text-xs text-left underline decoration-dotted underline-offset-2 ${isCompleted ? 'line-through text-muted-foreground' : 'text-foreground'}`}
-                                      data-testid="calendar-button-social-accounts"
-                                    >
-                                      {task.title}
-                                    </button>
-                                  ) : (
-                                    <p 
-                                      className={`text-xs ${isCompleted ? 'line-through text-muted-foreground' : ''}`}
-                                      data-testid={`calendar-text-task-${task.id}`}
-                                    >
-                                      {task.title}
-                                    </p>
-                                  )}
-                                  <div className="flex items-center gap-1 mt-1 flex-wrap">
-                                    {task.priority === 'critical' && (
-                                      <Badge variant="destructive" className="text-[10px] px-1 py-0">Critical</Badge>
-                                    )}
-                                    <Badge 
-                                      variant="outline" 
-                                      className={`text-[10px] px-1 py-0 ${
-                                        task.owner === 'client' 
-                                          ? 'border-purple-300 text-purple-700' 
-                                          : task.owner === 'you' 
-                                            ? 'border-blue-300 text-blue-700'
-                                            : 'border-gray-300'
-                                      }`}
-                                    >
-                                      {task.owner === 'you' ? 'You' : task.owner === 'client' ? 'Client' : 'Both'}
-                                    </Badge>
-                                  </div>
-                                </div>
-                              </div>
+                      <ChevronLeft className="w-5 h-5" />
+                    </Button>
+                    <h2 className="text-lg font-semibold text-white" data-testid="text-current-month">
+                      {monthNames[calendarMonth.getMonth()]} {calendarMonth.getFullYear()}
+                    </h2>
+                    <Button 
+                      variant="ghost" 
+                      size="icon"
+                      onClick={goToNextMonth}
+                      className="text-white"
+                      data-testid="button-next-month"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </Button>
+                  </div>
+                  <div className="flex gap-1 overflow-x-auto">
+                    {['Jan', 'Feb', 'Mar', 'Apr', 'May'].map((m, i) => (
+                      <Button
+                        key={m}
+                        variant={calendarMonth.getMonth() === i ? 'default' : 'ghost'}
+                        size="sm"
+                        onClick={() => setCalendarMonth(new Date(2025, i, 1))}
+                        className={calendarMonth.getMonth() === i ? '' : 'text-gray-400'}
+                        data-testid={`button-month-${m.toLowerCase()}`}
+                      >
+                        {m}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="p-0 bg-gray-900 dark:bg-gray-950">
+                <div className="grid grid-cols-7 border-b border-gray-700">
+                  {dayNames.map((day, i) => (
+                    <div key={i} className="p-2 text-center text-xs font-medium text-gray-400">
+                      {day}
+                    </div>
+                  ))}
+                </div>
+                <div className="grid grid-cols-7" data-testid="calendar-grid">
+                  {calendarDays.map((day, index) => {
+                    const dayTasks = getTasksForDate(day);
+                    const isTodayDate = isToday(day);
+                    
+                    return (
+                      <div
+                        key={index}
+                        className={`min-h-[100px] border-b border-r border-gray-800 p-1 ${
+                          day ? 'bg-gray-900 dark:bg-gray-950' : 'bg-gray-950 dark:bg-black'
+                        }`}
+                        data-testid={day ? `calendar-day-${day.getDate()}` : `calendar-empty-${index}`}
+                      >
+                        {day && (
+                          <>
+                            <div className={`text-xs mb-1 ${
+                              isTodayDate 
+                                ? 'w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center font-bold' 
+                                : 'text-gray-400'
+                            }`}>
+                              {day.getDate()}
                             </div>
-                          );
-                        })
-                      )}
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
+                            <div className="space-y-0.5 overflow-hidden">
+                              {dayTasks.slice(0, 3).map((task) => {
+                                const colors = categoryColors[task.category] || categoryColors['Custom'];
+                                const taskCompleted = completedTasks.has(task.id);
+                                return (
+                                  <div
+                                    key={task.id}
+                                    onClick={() => toggleTask(task.id)}
+                                    className={`text-[10px] px-1 py-0.5 rounded truncate cursor-pointer border-l-2 ${colors.border} ${
+                                      taskCompleted 
+                                        ? 'bg-green-900/50 text-green-400 line-through' 
+                                        : task.owner === 'client'
+                                          ? 'bg-purple-900/50 text-purple-300'
+                                          : task.owner === 'both'
+                                            ? 'bg-cyan-900/50 text-cyan-300'
+                                            : 'bg-blue-900/50 text-blue-300'
+                                    }`}
+                                    title={task.title}
+                                    data-testid={`calendar-event-${task.id}`}
+                                  >
+                                    {task.title.length > 12 ? task.title.slice(0, 10) + '...' : task.title}
+                                  </div>
+                                );
+                              })}
+                              {dayTasks.length > 3 && (
+                                <div className="text-[10px] text-gray-500 px-1">
+                                  +{dayTasks.length - 3} more
+                                </div>
+                              )}
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
           </motion.div>
         ) : (
           [1, 2, 3].map((week, weekIndex) => {
