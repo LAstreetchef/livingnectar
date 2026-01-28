@@ -16,6 +16,7 @@ import KeywordsPage from "@/pages/dashboard/keywords";
 import TargetingPage from "@/pages/dashboard/targeting";
 import AnalyticsPage from "@/pages/dashboard/analytics";
 import SettingsPage from "@/pages/dashboard/settings";
+import ProgressPage from "@/pages/progress";
 
 function Router() {
   return (
@@ -62,6 +63,7 @@ function Router() {
           <SettingsPage />
         </DashboardLayout>
       </Route>
+      <Route path="/progress" component={ProgressPage} />
       <Route component={NotFound} />
     </Switch>
   );

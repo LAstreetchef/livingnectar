@@ -1,0 +1,488 @@
+import { useState, useEffect, useMemo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useLocation } from "wouter";
+import { useCodeAuth } from "@/hooks/use-code-auth";
+import { tasks, weekInfo, type Task } from "@/lib/progressTasks";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Progress } from "@/components/ui/progress";
+import { 
+  ChevronDown, 
+  ChevronUp, 
+  Search, 
+  Filter, 
+  RotateCcw, 
+  CheckCircle2,
+  Calendar,
+  Target,
+  Users,
+  Zap,
+  ArrowLeft,
+  Leaf,
+  Rocket,
+  Mail,
+  DollarSign,
+  PartyPopper,
+  Flag,
+  type LucideIcon
+} from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+const STORAGE_KEY = 'living-nectar-progress';
+
+type FilterType = 'all' | 'week1' | 'week2' | 'week3' | 'critical' | 'you' | 'client' | 'completed' | 'pending';
+
+export default function ProgressPage() {
+  const { isAuthenticated, isLoading } = useCodeAuth();
+  const [, setLocation] = useLocation();
+  const [completedTasks, setCompletedTasks] = useState<Set<string>>(new Set());
+  const [expandedWeeks, setExpandedWeeks] = useState<Set<number>>(new Set([1, 2, 3]));
+  const [filter, setFilter] = useState<FilterType>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showConfetti, setShowConfetti] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      setLocation('/access');
+    }
+  }, [isAuthenticated, isLoading, setLocation]);
+
+  useEffect(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        setCompletedTasks(new Set(parsed));
+      } catch (e) {
+        console.error('Failed to parse saved progress');
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(completedTasks)));
+    if (completedTasks.size === tasks.length && tasks.length > 0) {
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 5000);
+    }
+  }, [completedTasks]);
+
+  const toggleTask = (taskId: string) => {
+    setCompletedTasks(prev => {
+      const next = new Set(prev);
+      if (next.has(taskId)) {
+        next.delete(taskId);
+      } else {
+        next.add(taskId);
+      }
+      return next;
+    });
+  };
+
+  const toggleWeek = (week: number) => {
+    setExpandedWeeks(prev => {
+      const next = new Set(prev);
+      if (next.has(week)) {
+        next.delete(week);
+      } else {
+        next.add(week);
+      }
+      return next;
+    });
+  };
+
+  const markWeekComplete = (week: number) => {
+    const weekTasks = tasks.filter(t => t.week === week);
+    setCompletedTasks(prev => {
+      const next = new Set(prev);
+      weekTasks.forEach(t => next.add(t.id));
+      return next;
+    });
+  };
+
+  const resetProgress = () => {
+    if (confirm('Are you sure you want to reset all progress?')) {
+      setCompletedTasks(new Set());
+    }
+  };
+
+  const filteredTasks = useMemo(() => {
+    return tasks.filter(task => {
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        if (!task.title.toLowerCase().includes(query) && 
+            !task.category.toLowerCase().includes(query)) {
+          return false;
+        }
+      }
+
+      switch (filter) {
+        case 'week1': return task.week === 1;
+        case 'week2': return task.week === 2;
+        case 'week3': return task.week === 3;
+        case 'critical': return task.priority === 'critical';
+        case 'you': return task.owner === 'you';
+        case 'client': return task.owner === 'client';
+        case 'completed': return completedTasks.has(task.id);
+        case 'pending': return !completedTasks.has(task.id);
+        default: return true;
+      }
+    });
+  }, [filter, searchQuery, completedTasks]);
+
+  const stats = useMemo(() => {
+    const total = tasks.length;
+    const completed = completedTasks.size;
+    const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+    
+    const byWeek = [1, 2, 3].map(week => {
+      const weekTasks = tasks.filter(t => t.week === week);
+      const weekCompleted = weekTasks.filter(t => completedTasks.has(t.id)).length;
+      return { week, total: weekTasks.length, completed: weekCompleted };
+    });
+
+    return { total, completed, percentage, byWeek };
+  }, [completedTasks]);
+
+  const getPriorityBadge = (priority: Task['priority']) => {
+    switch (priority) {
+      case 'critical':
+        return <Badge variant="destructive" className="text-xs" data-testid={`badge-priority-critical`}>Critical</Badge>;
+      case 'high':
+        return <Badge className="bg-orange-500 text-white text-xs" data-testid={`badge-priority-high`}>High</Badge>;
+      case 'medium':
+        return <Badge variant="secondary" className="text-xs" data-testid={`badge-priority-medium`}>Medium</Badge>;
+    }
+  };
+
+  const getOwnerBadge = (owner: Task['owner']) => {
+    switch (owner) {
+      case 'you':
+        return <Badge variant="outline" className="text-xs border-blue-500 text-blue-600" data-testid={`badge-owner-you`}>You</Badge>;
+      case 'client':
+        return <Badge variant="outline" className="text-xs border-purple-500 text-purple-600" data-testid={`badge-owner-client`}>Client</Badge>;
+      case 'both':
+        return <Badge variant="outline" className="text-xs border-green-500 text-green-600" data-testid={`badge-owner-both`}>Both</Badge>;
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50">
+      {showConfetti && (
+        <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden">
+          {[...Array(50)].map((_, i) => (
+            <motion.div
+              key={i}
+              className="absolute w-3 h-3 rounded-full"
+              style={{
+                backgroundColor: ['#FFD700', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4'][i % 5],
+                left: `${Math.random() * 100}%`,
+              }}
+              initial={{ y: -20, opacity: 1, rotate: 0 }}
+              animate={{ 
+                y: window.innerHeight + 20, 
+                opacity: 0,
+                rotate: Math.random() * 360
+              }}
+              transition={{ 
+                duration: 3 + Math.random() * 2,
+                delay: Math.random() * 0.5,
+                ease: "easeOut"
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-amber-200">
+        <div className="max-w-6xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between gap-4 flex-wrap">
+            <div className="flex items-center gap-3">
+              <Button 
+                variant="ghost" 
+                size="icon"
+                onClick={() => setLocation('/dashboard')}
+                data-testid="button-back-dashboard"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-green-600 flex items-center justify-center">
+                <Leaf className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold text-gray-900" data-testid="text-page-title">Project Progress</h1>
+                <p className="text-sm text-muted-foreground">Living Nectar Launch Timeline</p>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-2">
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={resetProgress}
+                data-testid="button-reset-progress"
+              >
+                <RotateCcw className="w-4 h-4 mr-2" />
+                Reset
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <Card className="overflow-hidden">
+            <CardContent className="p-6">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="flex-1">
+                  <div className="flex items-baseline gap-3 mb-2">
+                    <span className="text-5xl font-bold text-primary" data-testid="text-completed-count">
+                      {stats.completed}
+                    </span>
+                    <span className="text-2xl text-muted-foreground">of {stats.total} tasks</span>
+                  </div>
+                  <Progress 
+                    value={stats.percentage} 
+                    className="h-3 mb-2"
+                    data-testid="progress-bar-main"
+                  />
+                  <p className="text-sm text-muted-foreground" data-testid="text-percentage">
+                    {stats.percentage}% complete
+                  </p>
+                </div>
+                
+                <div className="grid grid-cols-3 gap-4">
+                  {stats.byWeek.map(({ week, total, completed }) => (
+                    <div 
+                      key={week}
+                      className={`text-center p-3 rounded-lg ${
+                        week === 3 ? 'bg-green-50' : 'bg-blue-50'
+                      }`}
+                      data-testid={`stat-week-${week}`}
+                    >
+                      <div className="text-2xl font-bold" style={{ color: week === 3 ? '#2E7D32' : '#1F4788' }}>
+                        {completed}/{total}
+                      </div>
+                      <div className="text-xs text-muted-foreground">Week {week}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="flex flex-col sm:flex-row gap-4"
+        >
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              placeholder="Search tasks..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10"
+              data-testid="input-search-tasks"
+            />
+          </div>
+          
+          <Select value={filter} onValueChange={(v) => setFilter(v as FilterType)}>
+            <SelectTrigger className="w-full sm:w-48" data-testid="select-filter">
+              <Filter className="w-4 h-4 mr-2" />
+              <SelectValue placeholder="Filter" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all" data-testid="option-filter-all">All Tasks</SelectItem>
+              <SelectItem value="week1" data-testid="option-filter-week1">Week 1</SelectItem>
+              <SelectItem value="week2" data-testid="option-filter-week2">Week 2</SelectItem>
+              <SelectItem value="week3" data-testid="option-filter-week3">Week 3</SelectItem>
+              <SelectItem value="critical" data-testid="option-filter-critical">Critical Only</SelectItem>
+              <SelectItem value="you" data-testid="option-filter-you">Your Tasks</SelectItem>
+              <SelectItem value="client" data-testid="option-filter-client">Client Tasks</SelectItem>
+              <SelectItem value="completed" data-testid="option-filter-completed">Completed</SelectItem>
+              <SelectItem value="pending" data-testid="option-filter-pending">Pending</SelectItem>
+            </SelectContent>
+          </Select>
+        </motion.div>
+
+        {[1, 2, 3].map((week, weekIndex) => {
+          const weekTasks = filteredTasks.filter(t => t.week === week);
+          if (weekTasks.length === 0) return null;
+          
+          const info = weekInfo[week as 1 | 2 | 3];
+          const isExpanded = expandedWeeks.has(week);
+          const weekCompleted = weekTasks.filter(t => completedTasks.has(t.id)).length;
+          const weekPercentage = Math.round((weekCompleted / weekTasks.length) * 100);
+
+          return (
+            <motion.div
+              key={week}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 + weekIndex * 0.1 }}
+            >
+              <Card className="overflow-hidden">
+                <CardHeader 
+                  className="cursor-pointer hover-elevate"
+                  onClick={() => toggleWeek(week)}
+                  data-testid={`header-week-${week}`}
+                >
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <div 
+                        className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-xl"
+                        style={{ backgroundColor: week === 3 ? '#2E7D32' : '#1F4788' }}
+                      >
+                        {week}
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg" data-testid={`text-week-${week}-title`}>
+                          Week {week}: {info.name}
+                        </CardTitle>
+                        <p className="text-sm text-muted-foreground">{info.description}</p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center gap-4">
+                      <div className="text-right hidden sm:block">
+                        <div className="text-sm font-medium" data-testid={`text-week-${week}-progress`}>
+                          {weekCompleted} of {weekTasks.length}
+                        </div>
+                        <div className="text-xs text-muted-foreground">{weekPercentage}%</div>
+                      </div>
+                      
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          markWeekComplete(week);
+                        }}
+                        disabled={weekCompleted === weekTasks.length}
+                        data-testid={`button-complete-week-${week}`}
+                      >
+                        <CheckCircle2 className="w-4 h-4 mr-2" />
+                        Complete All
+                      </Button>
+                      
+                      {isExpanded ? (
+                        <ChevronUp className="w-5 h-5 text-muted-foreground" />
+                      ) : (
+                        <ChevronDown className="w-5 h-5 text-muted-foreground" />
+                      )}
+                    </div>
+                  </div>
+                </CardHeader>
+
+                <AnimatePresence>
+                  {isExpanded && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <CardContent className="pt-0">
+                        <div className="space-y-2">
+                          {weekTasks.map((task, index) => {
+                            const isCompleted = completedTasks.has(task.id);
+                            
+                            return (
+                              <motion.div
+                                key={task.id}
+                                initial={{ opacity: 0, x: -20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: index * 0.03 }}
+                                className={`flex items-center gap-4 p-3 rounded-lg transition-colors ${
+                                  isCompleted 
+                                    ? 'bg-green-50' 
+                                    : index % 2 === 0 
+                                      ? 'bg-gray-50' 
+                                      : 'bg-white'
+                                }`}
+                                data-testid={`task-${task.id}`}
+                              >
+                                <Checkbox
+                                  checked={isCompleted}
+                                  onCheckedChange={() => toggleTask(task.id)}
+                                  className="w-5 h-5"
+                                  data-testid={`checkbox-task-${task.id}`}
+                                />
+                                
+                                <div className="flex-1 min-w-0 flex items-center gap-2">
+                                  {task.iconType && (
+                                    <span className="flex-shrink-0 text-primary">
+                                      {task.iconType === 'search' && <Search className="w-4 h-4" />}
+                                      {task.iconType === 'rocket' && <Rocket className="w-4 h-4" />}
+                                      {task.iconType === 'mail' && <Mail className="w-4 h-4" />}
+                                      {task.iconType === 'dollar' && <DollarSign className="w-4 h-4" />}
+                                      {task.iconType === 'party' && <PartyPopper className="w-4 h-4" />}
+                                      {task.iconType === 'flag' && <Flag className="w-4 h-4" />}
+                                    </span>
+                                  )}
+                                  <span 
+                                    className={`text-sm ${isCompleted ? 'line-through text-muted-foreground' : ''}`}
+                                    data-testid={`text-task-${task.id}`}
+                                  >
+                                    {task.title}
+                                  </span>
+                                </div>
+                                
+                                <div className="flex items-center gap-2 flex-shrink-0">
+                                  <Badge variant="outline" className="text-xs hidden sm:inline-flex">
+                                    {task.category}
+                                  </Badge>
+                                  {getPriorityBadge(task.priority)}
+                                  {getOwnerBadge(task.owner)}
+                                </div>
+                              </motion.div>
+                            );
+                          })}
+                        </div>
+                      </CardContent>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </Card>
+            </motion.div>
+          );
+        })}
+
+        {filteredTasks.length === 0 && (
+          <Card className="p-12 text-center">
+            <p className="text-muted-foreground">No tasks match your filter criteria.</p>
+          </Card>
+        )}
+      </main>
+    </div>
+  );
+}
