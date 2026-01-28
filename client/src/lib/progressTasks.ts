@@ -35,7 +35,7 @@ export const tasks: Task[] = [
   { id: '2-8', title: 'Review and approve content calendar', week: 2, priority: 'critical', owner: 'client', category: 'Approval' },
   { id: '2-9', title: 'Film product demo video', week: 2, priority: 'high', owner: 'client', category: 'Content' },
   { id: '2-10', title: 'Edit and optimize videos', week: 2, priority: 'high', owner: 'you', category: 'Video' },
-  { id: '2-11', title: 'Set up influencer outreach list', week: 2, priority: 'medium', owner: 'you', category: 'Partnerships' },
+  { id: '2-11', title: 'Set up influencer outreach list', week: 2, priority: 'medium', owner: 'client', category: 'Partnerships' },
   { id: '2-12', title: 'Create affiliate tracking links', week: 2, priority: 'medium', owner: 'you', category: 'Partnerships' },
   { id: '2-13', title: 'Design promotional graphics', week: 2, priority: 'high', owner: 'you', category: 'Design' },
   { id: '2-14', title: 'Set up retargeting campaigns', week: 2, priority: 'high', owner: 'you', category: 'Ads' },
