@@ -25,6 +25,7 @@ import {
   Target,
   ChevronRight,
   Settings,
+  ClipboardList,
 } from "lucide-react";
 import { useCodeAuth } from "@/hooks/use-code-auth";
 
@@ -63,6 +64,11 @@ const menuItems = [
     title: "Analytics",
     url: "/dashboard/analytics",
     icon: BarChart3,
+  },
+  {
+    title: "DEV TASKS",
+    url: "/progress",
+    icon: ClipboardList,
   },
   {
     title: "Settings",
