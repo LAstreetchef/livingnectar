@@ -30,6 +30,8 @@ import {
   Flag,
   Plus,
   Trash2,
+  List,
+  LayoutGrid,
   type LucideIcon
 } from "lucide-react";
 import {
@@ -100,6 +102,7 @@ export default function ProgressPage() {
   const [newTask, setNewTask] = useState<NewTaskForm>(defaultNewTask);
   const [isCredentialsDialogOpen, setIsCredentialsDialogOpen] = useState(false);
   const [socialCredentials, setSocialCredentials] = useState<SocialCredentials>(defaultCredentials);
+  const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
 
   const allTasks = useMemo(() => [...presetTasks, ...customTasks], [customTasks]);
 
@@ -626,9 +629,135 @@ export default function ProgressPage() {
               <SelectItem value="pending" data-testid="option-filter-pending">Pending</SelectItem>
             </SelectContent>
           </Select>
+          
+          <div className="flex gap-1">
+            <Button
+              variant={viewMode === 'list' ? 'default' : 'outline'}
+              onClick={() => setViewMode('list')}
+              data-testid="button-view-list"
+            >
+              <List className="w-4 h-4 mr-2" />
+              List
+            </Button>
+            <Button
+              variant={viewMode === 'calendar' ? 'default' : 'outline'}
+              onClick={() => setViewMode('calendar')}
+              data-testid="button-view-calendar"
+            >
+              <LayoutGrid className="w-4 h-4 mr-2" />
+              Calendar
+            </Button>
+          </div>
         </motion.div>
 
-        {[1, 2, 3].map((week, weekIndex) => {
+        {viewMode === 'calendar' ? (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4" data-testid="calendar-view">
+              {[1, 2, 3].map((week) => {
+                const weekTasks = filteredTasks.filter(t => t.week === week);
+                const info = weekInfo[week as 1 | 2 | 3];
+                const weekCompleted = weekTasks.filter(t => completedTasks.has(t.id)).length;
+                const weekPercentage = weekTasks.length > 0 ? Math.round((weekCompleted / weekTasks.length) * 100) : 0;
+                
+                return (
+                  <Card key={week} className="overflow-hidden" data-testid={`calendar-week-${week}`}>
+                    <CardHeader 
+                      className={`pb-3 ${week === 3 ? 'bg-green-100 dark:bg-green-950' : 'bg-blue-100 dark:bg-blue-950'}`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-3">
+                          <div 
+                            className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold"
+                            style={{ backgroundColor: week === 3 ? '#2E7D32' : '#1F4788' }}
+                          >
+                            {week}
+                          </div>
+                          <div>
+                            <CardTitle className="text-base">{info.name}</CardTitle>
+                            <p className="text-xs text-muted-foreground">{weekPercentage}% done</p>
+                          </div>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="p-3 space-y-2 max-h-96 overflow-y-auto">
+                      {weekTasks.length === 0 ? (
+                        <p className="text-sm text-muted-foreground text-center py-4">No tasks</p>
+                      ) : (
+                        weekTasks.map((task) => {
+                          const isCompleted = completedTasks.has(task.id);
+                          return (
+                            <div
+                              key={task.id}
+                              className={`p-2 rounded-lg border transition-colors ${
+                                isCompleted 
+                                  ? 'bg-green-50 dark:bg-green-950 border-green-200 dark:border-green-800' 
+                                  : task.priority === 'critical'
+                                    ? 'bg-red-50 dark:bg-red-950 border-red-200 dark:border-red-800'
+                                    : task.priority === 'high'
+                                      ? 'bg-amber-50 dark:bg-amber-950 border-amber-200 dark:border-amber-800'
+                                      : 'bg-muted border-border'
+                              }`}
+                              data-testid={`calendar-task-${task.id}`}
+                            >
+                              <div className="flex items-start gap-2">
+                                <Checkbox
+                                  checked={isCompleted}
+                                  onCheckedChange={() => toggleTask(task.id)}
+                                  className="mt-0.5"
+                                  data-testid={`calendar-checkbox-${task.id}`}
+                                />
+                                <div className="flex-1 min-w-0">
+                                  {task.id === '1-3' ? (
+                                    <button
+                                      onClick={() => handleTaskClick(task.id)}
+                                      className={`text-xs text-left underline decoration-dotted underline-offset-2 ${isCompleted ? 'line-through text-muted-foreground' : 'text-foreground'}`}
+                                      data-testid="calendar-button-social-accounts"
+                                    >
+                                      {task.title}
+                                    </button>
+                                  ) : (
+                                    <p 
+                                      className={`text-xs ${isCompleted ? 'line-through text-muted-foreground' : ''}`}
+                                      data-testid={`calendar-text-task-${task.id}`}
+                                    >
+                                      {task.title}
+                                    </p>
+                                  )}
+                                  <div className="flex items-center gap-1 mt-1 flex-wrap">
+                                    {task.priority === 'critical' && (
+                                      <Badge variant="destructive" className="text-[10px] px-1 py-0">Critical</Badge>
+                                    )}
+                                    <Badge 
+                                      variant="outline" 
+                                      className={`text-[10px] px-1 py-0 ${
+                                        task.owner === 'client' 
+                                          ? 'border-purple-300 text-purple-700' 
+                                          : task.owner === 'you' 
+                                            ? 'border-blue-300 text-blue-700'
+                                            : 'border-gray-300'
+                                      }`}
+                                    >
+                                      {task.owner === 'you' ? 'You' : task.owner === 'client' ? 'Client' : 'Both'}
+                                    </Badge>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          </motion.div>
+        ) : (
+          [1, 2, 3].map((week, weekIndex) => {
           const weekTasks = filteredTasks.filter(t => t.week === week);
           if (weekTasks.length === 0) return null;
           
@@ -789,7 +918,8 @@ export default function ProgressPage() {
               </Card>
             </motion.div>
           );
-        })}
+        })
+        )}
 
         {filteredTasks.length === 0 && (
           <Card className="p-12 text-center">
