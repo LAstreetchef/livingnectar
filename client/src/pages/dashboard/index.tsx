@@ -41,6 +41,7 @@ import {
   Target,
   Flame,
   ChevronRight,
+  ClipboardList,
 } from "lucide-react";
 import { SiInstagram, SiFacebook, SiX, SiLinkedin } from "react-icons/si";
 import type { SocialPost, AutomationRule, Keyword } from "@shared/schema";
@@ -259,6 +260,13 @@ export default function DashboardHome() {
       icon: BarChart3,
       href: "/dashboard/analytics",
       gradient: "from-emerald-500 to-teal-500",
+    },
+    {
+      title: "Project Progress",
+      description: "Track 3-week campaign tasks and milestones",
+      icon: ClipboardList,
+      href: "/progress",
+      gradient: "from-indigo-500 to-violet-500",
     },
   ];
 

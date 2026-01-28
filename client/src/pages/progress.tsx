@@ -134,7 +134,7 @@ export default function ProgressPage() {
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      setLocation('/access');
+      setLocation('/access?returnTo=/progress');
     }
   }, [isAuthenticated, isLoading, setLocation]);
 

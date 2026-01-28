@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +11,14 @@ export default function AccessPage() {
   const [code, setCode] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [, setLocation] = useLocation();
+  const searchString = useSearch();
   const { toast } = useToast();
+  
+  const getReturnUrl = () => {
+    const params = new URLSearchParams(searchString);
+    const returnTo = params.get('returnTo');
+    return returnTo && returnTo.startsWith('/') ? returnTo : '/dashboard';
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,11 +32,12 @@ export default function AccessPage() {
       });
 
       if (response.ok) {
+        const returnUrl = getReturnUrl();
         toast({
           title: "Access granted",
-          description: "Welcome to the dashboard!",
+          description: returnUrl === '/progress' ? "Welcome to the progress tracker!" : "Welcome to the dashboard!",
         });
-        setLocation("/dashboard");
+        setLocation(returnUrl);
       } else {
         const data = await response.json();
         toast({
