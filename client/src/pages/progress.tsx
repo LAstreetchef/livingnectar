@@ -1212,14 +1212,14 @@ export default function ProgressPage() {
                                   {task.id === '1-3' ? (
                                     <button 
                                       onClick={() => handleTaskClick(task.id)}
-                                      className={`text-sm font-medium text-left underline decoration-dotted underline-offset-2 ${isCompleted ? 'line-through text-gray-400' : 'text-black dark:text-white'}`}
+                                      className={`text-sm font-semibold text-left underline decoration-dotted underline-offset-2 ${isCompleted ? 'line-through text-gray-500' : 'text-gray-900'}`}
                                       data-testid="button-open-social-accounts"
                                     >
                                       {task.title}
                                     </button>
                                   ) : (
                                     <span 
-                                      className={`text-sm font-medium ${isCompleted ? 'line-through text-gray-400' : 'text-black dark:text-white'}`}
+                                      className={`text-sm font-semibold ${isCompleted ? 'line-through text-gray-500' : 'text-gray-900'}`}
                                       data-testid={`text-task-${task.id}`}
                                     >
                                       {task.title}
