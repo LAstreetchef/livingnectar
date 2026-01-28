@@ -573,7 +573,7 @@ export default function ProgressPage() {
                 variant="outline" 
                 size="sm"
                 onClick={resetProgress}
-                className="text-gray-700 dark:text-gray-200 border-gray-400 dark:border-gray-600"
+                className="text-gray-900 dark:text-gray-100 border-gray-500 dark:border-gray-500"
                 data-testid="button-reset-progress"
               >
                 <RotateCcw className="w-4 h-4 mr-2" />
@@ -666,7 +666,7 @@ export default function ProgressPage() {
                 <Button 
                   variant={campaignAgreement.agreed ? "default" : "outline"}
                   onClick={() => setIsAgreementDialogOpen(true)}
-                  className={campaignAgreement.agreed ? "" : "text-gray-700 dark:text-gray-200 border-gray-400 dark:border-gray-600"}
+                  className={campaignAgreement.agreed ? "" : "text-gray-900 dark:text-gray-100 border-gray-500 dark:border-gray-500"}
                   data-testid="button-view-agreement"
                 >
                   <FileText className="w-4 h-4 mr-2" />
@@ -962,7 +962,7 @@ export default function ProgressPage() {
             <Button
               variant={viewMode === 'list' ? 'default' : 'outline'}
               onClick={() => setViewMode('list')}
-              className={viewMode === 'list' ? "" : "text-gray-700 dark:text-gray-200 border-gray-400 dark:border-gray-600"}
+              className={viewMode === 'list' ? "" : "text-gray-900 dark:text-gray-100 border-gray-500 dark:border-gray-500"}
               data-testid="button-view-list"
             >
               <List className="w-4 h-4 mr-2" />
@@ -971,7 +971,7 @@ export default function ProgressPage() {
             <Button
               variant={viewMode === 'calendar' ? 'default' : 'outline'}
               onClick={() => setViewMode('calendar')}
-              className={viewMode === 'calendar' ? "" : "text-gray-700 dark:text-gray-200 border-gray-400 dark:border-gray-600"}
+              className={viewMode === 'calendar' ? "" : "text-gray-900 dark:text-gray-100 border-gray-500 dark:border-gray-500"}
               data-testid="button-view-calendar"
             >
               <LayoutGrid className="w-4 h-4 mr-2" />
@@ -1212,14 +1212,14 @@ export default function ProgressPage() {
                                   {task.id === '1-3' ? (
                                     <button 
                                       onClick={() => handleTaskClick(task.id)}
-                                      className={`text-sm text-left underline decoration-dotted underline-offset-2 ${isCompleted ? 'line-through text-muted-foreground' : 'text-foreground'}`}
+                                      className={`text-sm text-left underline decoration-dotted underline-offset-2 ${isCompleted ? 'line-through text-muted-foreground' : 'text-gray-900 dark:text-gray-100'}`}
                                       data-testid="button-open-social-accounts"
                                     >
                                       {task.title}
                                     </button>
                                   ) : (
                                     <span 
-                                      className={`text-sm ${isCompleted ? 'line-through text-muted-foreground' : ''}`}
+                                      className={`text-sm ${isCompleted ? 'line-through text-muted-foreground' : 'text-gray-900 dark:text-gray-100'}`}
                                       data-testid={`text-task-${task.id}`}
                                     >
                                       {task.title}
